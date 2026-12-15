@@ -1,6 +1,6 @@
 // הקובץ מיועד להיות נקודת הכניסה הראשית של שרת Node.js ו־Express.
 // בהמשך יחוברו בו מסד הנתונים, נתיבי ה־API, טיפול בשגיאות ו־Socket.IO.
-
+import connectDB from "./config/db.js";
 import express from "express";
 import dotenv from "dotenv";
 import cors from "cors";
@@ -19,11 +19,17 @@ app.use(express.json());
 app.get("/", (req, res) => {
     res.send("Training App Server is running!");
 });
+const startServer = async () => {
+    await connectDB();
 
-// הגדרת PORT
-const PORT = process.env.PORT || 3000;
 
-// הפעלת השרת
-app.listen(PORT, () => {
-    console.log(`Server is running on port ${PORT}`);
-});
+    const PORT = process.env.PORT || 3000;
+
+
+    app.listen(PORT, () => {
+        console.log(`Server is running on port ${PORT}`);
+    });
+};
+
+
+startServer();
