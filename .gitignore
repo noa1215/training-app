@@ -1,2 +1,11 @@
-# הקובץ מיועד לתעד אילו קובצי מערכת, התקנות, build וסביבה יש להחריג מ־Git.
-# בהמשך יתווספו כאן דפוסי ההתעלמות עבור הפרויקט.
+node_modules/
+dist/
+dist-ssr/
+*.local
+.env
+.env.*
+!.env.example
+*.log
+.DS_Store
+.vscode/*
+!.vscode/extensions.json
