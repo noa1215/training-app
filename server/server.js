@@ -29,6 +29,10 @@ app.get("/", (req, res) => {
 const startServer = async () => {
     await connectDB();
 
+// 404 לנתיבים שלא קיימים
+app.use((req, res) => {
+  res.status(404).json({ status: 'fail', message: 'הנתיב לא נמצא' });
+});
 
     const PORT = process.env.PORT || 3000;
 
