@@ -4,8 +4,12 @@ import connectDB from "./config/db.js";
 import express from "express";
 import dotenv from "dotenv";
 import cors from "cors";
+
 import errorHandler from "./middlewares/errorHandler.js";
 import validateRequest from "./middlewares/validateRequest.js";
+
+import exerciseRoutes from "./routes/exerciseRoutes.js";
+
 
 // טעינת משתני סביבה
 dotenv.config();
@@ -16,6 +20,7 @@ const app = express();
 // Middleware
 app.use(cors());
 app.use(express.json());
+app.use("/api/v1/exercises", exerciseRoutes);
 
 // Route בסיסי
 app.get("/", (req, res) => {
