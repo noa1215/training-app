@@ -4,6 +4,8 @@ import connectDB from "./config/db.js";
 import express from "express";
 import dotenv from "dotenv";
 import cors from "cors";
+import errorHandler from "./middlewares/errorHandler.js";
+import validateRequest from "./middlewares/validateRequest.js";
 
 // טעינת משתני סביבה
 dotenv.config();
@@ -19,6 +21,11 @@ app.use(express.json());
 app.get("/", (req, res) => {
     res.send("Training App Server is running!");
 });
+
+// IMPORTANT: This error handler must always be placed AFTER all route definitions,
+// so it can catch errors from every route. Keep it as the last middleware in server.js.
+app.use(errorHandler);
+
 const startServer = async () => {
     await connectDB();
 
