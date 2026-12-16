@@ -7,6 +7,7 @@ import 'dotenv/config';
 //CORS הוא מנגנון אבטחה של דפדפנים שמגדיר לאילו מקורות מותר לבצע בקשות לשרת.
 import cors from "cors";
 import authRoutes from './routes/authRoutes.js';
+import exerciseRoutes from "./routes/exerciseRoutes.js";
 
 // טעינת משתני סביבה
 dotenv.config();
@@ -21,6 +22,7 @@ app.use('/api/v1/auth', authRoutes);
 // Middleware
 app.use(cors());
 app.use(express.json());
+app.use("/api/v1/exercises", exerciseRoutes);
 
 // Route בסיסי
 app.get("/", (req, res) => {
