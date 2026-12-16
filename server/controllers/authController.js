@@ -31,6 +31,7 @@ export const register = async (req, res) => {
       },
     });
   } catch (err) {
+     console.error('REGISTER ERROR:', err);   
     if (err.code === 11000) {
       return res.status(409).json({ status: 'fail', message: 'האימייל כבר רשום במערכת' });
     }
@@ -72,6 +73,7 @@ export const login = async (req, res) => {
       },
     });
   } catch (err) {
+     console.error('REGISTER ERROR:', err);   
     res.status(500).json({ status: 'error', message: 'שגיאת שרת' });
   }
 };
