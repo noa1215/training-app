@@ -1,6 +1,5 @@
 // הקובץ מיועד לתאר תוכנית אימון ואת רשימת התרגילים המשויכת אליה.
 // בהמשך יוגדרו בו קשרי המשתמשים והתרגילים וכללי תקינות לאימון.
-<<<<<<< HEAD
 import mongoose from "mongoose";
 // 1. סכמת משנה (Subdocument) לתרגיל המוטמע בתוך אימון
 const workoutExerciseSubSchema = new mongoose.Schema({
