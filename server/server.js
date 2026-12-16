@@ -2,8 +2,11 @@
 // בהמשך יחוברו בו מסד הנתונים, נתיבי ה־API, טיפול בשגיאות ו־Socket.IO.
 import connectDB from "./config/db.js";
 import express from "express";
-import dotenv from "dotenv";
+//טעינת משתני הסביבה
+import 'dotenv/config';
+//CORS הוא מנגנון אבטחה של דפדפנים שמגדיר לאילו מקורות מותר לבצע בקשות לשרת.
 import cors from "cors";
+import authRoutes from './routes/authRoutes.js';
 import exerciseRoutes from "./routes/exerciseRoutes.js";
 
 // טעינת משתני סביבה
@@ -11,6 +14,10 @@ dotenv.config();
 
 // יצירת אפליקציית Express
 const app = express();
+
+// Route 
+app.use('/api/v1/auth', authRoutes);
+
 
 // Middleware
 app.use(cors());
@@ -24,6 +31,10 @@ app.get("/", (req, res) => {
 const startServer = async () => {
     await connectDB();
 
+// 404 לנתיבים שלא קיימים
+app.use((req, res) => {
+  res.status(404).json({ status: 'fail', message: 'הנתיב לא נמצא' });
+});
 
     const PORT = process.env.PORT || 3000;
 
