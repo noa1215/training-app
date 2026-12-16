@@ -4,7 +4,6 @@ import connectDB from "./config/db.js";
 import express from "express";
 import 'dotenv/config';
 import cors from "cors";
-
 import authRoutes from './routes/authRoutes.js';
 import exerciseRoutes from "./routes/exerciseRoutes.js";
 
