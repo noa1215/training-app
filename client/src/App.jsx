@@ -1,5 +1,6 @@
 import { Routes, Route } from 'react-router-dom';
 import AuthPage from './pages/AuthPage';
+import ProtectedRoute from './components/ProtectedRoute';
 import './App.css'
 
 function App() {
@@ -10,6 +11,9 @@ function App() {
       <Routes>
       <Route path="/login" element={<AuthPage />} />
       <Route path="/" element={<h1>דף הבית (בקרוב)</h1>} />
+      <Route element={<ProtectedRoute allowedRoles={['trainer']} />}>
+  <Route path="/" element={<h1>דשבורד מאמנת (בקרוב)</h1>} />
+</Route>
     </Routes>
     </>
   )
