@@ -1,6 +1,5 @@
-// הקובץ מיועד להכיל התחלה, סיום ושמירה של יומני אימון.
-// בהמשך יתווספו בו חישוב משך האימון ושמירת הסטים והביצועים.
 
+import mongoose from "mongoose";
 import WorkoutLog from "../models/WorkoutLog.js";
 import Workout from "../models/Workout.js";
 
@@ -21,11 +20,20 @@ export const createWorkoutLog = async (req, res, next) => {
             !startTime ||
             !endTime ||
             durationSeconds === undefined ||
-            !Array.isArray(sets)
+            !Array.isArray(sets) ||
+            sets.length === 0
         ) {
             return res.status(400).json({
                 success: false,
                 message: "חסרים נתונים לשמירת האימון"
+            });
+        }
+
+        // בדיקת תקינות מזהה תוכנית האימון
+        if (!mongoose.isValidObjectId(workoutId)) {
+            return res.status(400).json({
+                success: false,
+                message: "מזהה תוכנית האימון אינו תקין"
             });
         }
 
@@ -44,8 +52,9 @@ export const createWorkoutLog = async (req, res, next) => {
             });
         }
 
+        // בדיקת משך האימון
         if (
-            !Number.isFinite(durationSeconds) ||
+            !Number.isInteger(durationSeconds) ||
             durationSeconds < 0
         ) {
             return res.status(400).json({
@@ -54,7 +63,7 @@ export const createWorkoutLog = async (req, res, next) => {
             });
         }
 
-        // בדיקה שתוכנית האימון שייכת למשתמשת המחוברת
+        // בדיקת תוכנית האימון של המשתמשת
         const workout = await Workout.findOne({
             _id: workoutId,
             userId: req.user._id
@@ -67,7 +76,27 @@ export const createWorkoutLog = async (req, res, next) => {
             });
         }
 
-        // בדיקה שהתרגילים שנשמרו שייכים לתוכנית האימון
+        // בדיקת תקינות הסטים
+        for (const set of sets) {
+            if (
+                !set ||
+                typeof set !== "object" ||
+                !mongoose.isValidObjectId(set.exerciseId) ||
+                !Number.isInteger(set.setNumber) ||
+                set.setNumber < 1 ||
+                !Number.isFinite(set.weightUsed) ||
+                set.weightUsed < 0 ||
+                !Number.isInteger(set.repsCompleted) ||
+                set.repsCompleted < 0
+            ) {
+                return res.status(400).json({
+                    success: false,
+                    message: "נתוני אחד הסטים אינם תקינים"
+                });
+            }
+        }
+
+        // בדיקה שהתרגילים שייכים לתוכנית האימון
         const workoutExerciseIds = workout.exercises.map(
             (exercise) => exercise.exerciseId.toString()
         );
@@ -83,7 +112,7 @@ export const createWorkoutLog = async (req, res, next) => {
             });
         }
 
-        // יצירת רשומת האימון
+        // שמירת יומן האימון
         const workoutLog = await WorkoutLog.create({
             userId: req.user._id,
             workoutId: workout._id,
@@ -105,7 +134,7 @@ export const createWorkoutLog = async (req, res, next) => {
     }
 };
 
-// GET - שליפת היסטוריית האימונים של המשתמשת
+// GET - שליפת היסטוריית האימונים
 export const getWorkoutLogs = async (req, res, next) => {
     try {
         const workoutLogs = await WorkoutLog.find({
