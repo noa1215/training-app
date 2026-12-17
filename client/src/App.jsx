@@ -1,22 +1,40 @@
-import { Routes, Route } from 'react-router-dom';
-import AuthPage from './pages/AuthPage';
-import ProtectedRoute from './components/ProtectedRoute';
-import './App.css'
 
-function App() {
+import React from "react";
+import {
+  BrowserRouter,
+  Routes,
+  Route,
+  Navigate
+} from "react-router-dom";
 
+import Login from "./pages/Login";
+import Dashboard from "./pages/Dashboard";
+import Workouts from "./pages/Workouts";
+import ActiveWorkout from "./pages/ActiveWorkout";
+import Chat from "./pages/Chat";
+import TrainerAdmin from "./pages/TrainerAdmin";
 
+import "./components/gymfit.css";
+
+export default function App() {
   return (
-    <>
-      <Routes>
-      <Route path="/login" element={<AuthPage />} />
-      <Route path="/" element={<h1>דף הבית (בקרוב)</h1>} />
-      <Route element={<ProtectedRoute allowedRoles={['trainer']} />}>
-  <Route path="/" element={<h1>דשבורד מאמנת (בקרוב)</h1>} />
-</Route>
-    </Routes>
-    </>
-  )
+    <BrowserRouter>
+      <div
+        className="gymfit-app bg-surface text-on-surface font-body antialiased"
+        dir="rtl"
+        lang="he"
+      >
+        <Routes>
+          <Route path="/" element={<Navigate to="/login" replace />} />
+          <Route path="/login" element={<Login />} />
+          <Route path="/dashboard" element={<Dashboard />} />
+          <Route path="/workouts" element={<Workouts />} />
+          <Route path="/active-workout" element={<ActiveWorkout />} />
+          <Route path="/chat" element={<Chat />} />
+          <Route path="/trainer-admin" element={<TrainerAdmin />} />
+          <Route path="*" element={<Navigate to="/login" replace />} />
+        </Routes>
+      </div>
+    </BrowserRouter>
+  );
 }
-
-export default App
