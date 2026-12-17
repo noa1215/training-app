@@ -3,7 +3,8 @@ import { useNavigate, useParams } from "react-router-dom";
 import api from "../services/api";
 import Stopwatch from "../components/Stopwatch"; // TODO: adjust path to your project
 
-const getId = (value) => (value && typeof value === "object" ? value._id : value);
+const getId = (value) =>
+  value && typeof value === "object" ? value._id : value;
 
 export default function ActiveWorkoutPage() {
   const { workoutId } = useParams();
@@ -26,7 +27,9 @@ export default function ActiveWorkoutPage() {
         const data = res.data?.data ?? res.data; // server may wrap the result in { success, data }
         setWorkout(data);
 
-        const ordered = [...data.exercises].sort((a, b) => a.orderIndex - b.orderIndex);
+        const ordered = [...data.exercises].sort(
+          (a, b) => a.orderIndex - b.orderIndex,
+        );
         const initialSets = [];
 
         ordered.forEach((ex) => {
@@ -56,8 +59,10 @@ export default function ActiveWorkoutPage() {
   const updateSet = (exerciseId, setNumber, changes) => {
     setSets((prev) =>
       prev.map((s) =>
-        s.exerciseId === exerciseId && s.setNumber === setNumber ? { ...s, ...changes } : s
-      )
+        s.exerciseId === exerciseId && s.setNumber === setNumber
+          ? { ...s, ...changes }
+          : s,
+      ),
     );
   };
 
@@ -142,7 +147,11 @@ export default function ActiveWorkoutPage() {
                 min="0"
                 placeholder="משקל (ק״ג)"
                 value={s.weight}
-                onChange={(e) => updateSet(ex.exerciseId, s.setNumber, { weight: e.target.value })}
+                onChange={(e) =>
+                  updateSet(ex.exerciseId, s.setNumber, {
+                    weight: e.target.value,
+                  })
+                }
               />
               <input
                 type="number"
@@ -150,14 +159,20 @@ export default function ActiveWorkoutPage() {
                 step="1"
                 placeholder="חזרות"
                 value={s.reps}
-                onChange={(e) => updateSet(ex.exerciseId, s.setNumber, { reps: e.target.value })}
+                onChange={(e) =>
+                  updateSet(ex.exerciseId, s.setNumber, {
+                    reps: e.target.value,
+                  })
+                }
               />
               <label>
                 <input
                   type="checkbox"
                   checked={s.completed}
                   onChange={(e) =>
-                    updateSet(ex.exerciseId, s.setNumber, { completed: e.target.checked })
+                    updateSet(ex.exerciseId, s.setNumber, {
+                      completed: e.target.checked,
+                    })
                   }
                 />
                 הושלם
@@ -174,4 +189,4 @@ export default function ActiveWorkoutPage() {
       </button>
     </div>
   );
-} 
+}
