@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 
-function Stopwatch() {
+function Stopwatch({ onStart, onStop, onReset, onTick }) {
   const [seconds, setSeconds] = useState(0);
   const [isRunning, setIsRunning] = useState(false);
 
@@ -17,6 +17,11 @@ function Stopwatch() {
     return () => clearInterval(interval);
   }, [isRunning]);
 
+  // עדכון הרכיב ההורה בכל שינוי בזמן (אופציונלי)
+  useEffect(() => {
+    onTick?.(seconds);
+  }, [seconds]);
+
   // המרת השניות לפורמט דקות:שניות
   const minutes = Math.floor(seconds / 60);
   const remainingSeconds = seconds % 60;
@@ -26,17 +31,20 @@ function Stopwatch() {
   // התחלת המדידה
   const handleStart = () => {
     setIsRunning(true);
+    onStart?.();
   };
 
   // עצירת המדידה
   const handleStop = () => {
     setIsRunning(false);
+    onStop?.();
   };
 
   // איפוס המדידה
   const handleReset = () => {
     setIsRunning(false);
     setSeconds(0);
+    onReset?.();
   };
 
   return (
