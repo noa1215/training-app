@@ -1,40 +1,66 @@
-import { Routes, Route } from 'react-router-dom';
-import AuthPage from './pages/AuthPage';
-import ProtectedRoute from './components/ProtectedRoute';
-import './App.css'
-import { useEffect } from 'react';
-import Unauthorized from './pages/Unauthorized';
+import React from "react";
+import {
+  BrowserRouter,
+  Routes,
+  Route,
+  Navigate,
+} from "react-router-dom";
 
-// import Login from './Login/Login.jsx'
-import { connectSocket, onWorkoutFinished, onReceiveMessage } from './socket';
+import AuthPage from "./pages/AuthPage";
+import Unauthorized from "./pages/Unauthorized";
+import ProtectedRoute from "./components/ProtectedRoute";
 
-function Dashboard() {
-  useEffect(() => {
-    connectSocket();
-    const offWorkout = onWorkoutFinished((n) => console.log('סיום אימון:', n));
-    const offMessage = onReceiveMessage((m) => console.log('הודעה:', m));
+import Dashboard from "./pages/Dashboard";
+import Workouts from "./pages/Workouts";
+import ActiveWorkout from "./pages/ActiveWorkout";
+import Chat from "./pages/Chat";
+import TrainerAdmin from "./pages/TrainerAdmin";
 
-    return () => {
-      offWorkout();
-      offMessage();
-    };
-  }, []);}
+import "./components/gymfit.css";
+import "./App.css";
 
-
-function App() {
-
-
+export default function App() {
   return (
-    <>
-      <Routes>
-<Route path="/login" element={<AuthPage />} />      <Route path="/unauthorized" element={<Unauthorized />} />
-      <Route element={<ProtectedRoute allowedRoles={['trainer']} />}>
-        <Route path="/" element={<Dashboard />} />
-      </Route>
+    <BrowserRouter>
+      <div
+        className="gymfit-app bg-surface text-on-surface font-body antialiased"
+        dir="rtl"
+        lang="he"
+      >
+        <Routes>
+          {/* התחברות והרשמה */}
+          <Route path="/login" element={<AuthPage />} />
 
-    </Routes>
-    </>
-  )
+          {/* חוסר הרשאה */}
+          <Route path="/unauthorized" element={<Unauthorized />} />
+
+          {/* כל המסכים שמחייבים התחברות */}
+          <Route element={<ProtectedRoute />}>
+            <Route path="/" element={<Navigate to="/dashboard" replace />} />
+
+            <Route
+              path="/dashboard"
+              element={
+                <ProtectedRoute allowedRoles={["trainer"]} />
+              }
+            />
+
+            <Route path="/workouts" element={<Workouts />} />
+            <Route path="/active-workout" element={<ActiveWorkout />} />
+            <Route path="/chat" element={<Chat />} />
+
+            <Route
+              path="/trainer-admin"
+              element={
+                <ProtectedRoute allowedRoles={["trainer"]} />
+              }
+            />
+          </Route>
+
+          {/* נתיב לא קיים */}
+          <Route path="*" element={<Navigate to="/login" replace />} />
+        </Routes>
+      </div>
+    </BrowserRouter>
+  );
 }
-
-export default App
