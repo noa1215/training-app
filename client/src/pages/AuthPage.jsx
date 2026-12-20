@@ -1,7 +1,7 @@
 import { useNavigate } from 'react-router-dom';
 import Login from '../pages/Login.jsx';
 import { loginUser, registerUser } from '../api/auth';
-import { connectSocket } from '../socket';
+
 export default function AuthPage() {
   const navigate = useNavigate();
 

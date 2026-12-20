@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
 import { connectSocket, finishWorkout as emitWorkoutFinished } from "../socket";
 export default function ActiveWorkout() {
@@ -118,7 +118,7 @@ export default function ActiveWorkout() {
               data-component-type="button"
               data-component-variant="primary"
               className="inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-3 rounded bg-primary text-on-primary font-label text-label-lg hover:bg-on-primary-container transition-colors duration-state-change"
-              onClick={finishWorkout}
+              onClick={handleFinishWorkout}
               disabled={finished}
             >
               <span

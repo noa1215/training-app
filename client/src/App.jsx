@@ -1,10 +1,4 @@
-import React from "react";
-import {
-  BrowserRouter,
-  Routes,
-  Route,
-  Navigate,
-} from "react-router-dom";
+import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 
 import AuthPage from "./pages/AuthPage";
 import Unauthorized from "./pages/Unauthorized";
@@ -40,9 +34,7 @@ export default function App() {
 
             <Route
               path="/dashboard"
-              element={
-                <ProtectedRoute allowedRoles={["trainer"]} />
-              }
+              element={<ProtectedRoute allowedRoles={["trainer"]} />}
             />
 
             <Route path="/workouts" element={<Workouts />} />
@@ -51,12 +43,12 @@ export default function App() {
 
             <Route
               path="/trainer-admin"
-              element={
-                <ProtectedRoute allowedRoles={["trainer"]} />
-              }
+              element={<ProtectedRoute allowedRoles={["trainer"]} />}
             />
           </Route>
 
+          <Route path="/dashboard" element={<Dashboard />} />
+          <Route path="/trainer-admin" element={<TrainerAdmin />} />
           {/* נתיב לא קיים */}
           <Route path="*" element={<Navigate to="/login" replace />} />
         </Routes>

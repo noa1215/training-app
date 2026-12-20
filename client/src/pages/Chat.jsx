@@ -1,12 +1,12 @@
-import { Link } from "react-router-dom";
-import { useEffect ,useState} from "react";
-import {
-  connectSocket,
-  joinChat,
-  leaveChat,
-  sendMessage,
-  onReceiveMessage,
-} from "../socket";
+// import { Link } from "react-router-dom";
+import {  useState} from "react";
+// import {
+//   connectSocket,
+//   joinChat,
+//   leaveChat,
+//   sendMessage,
+//   onReceiveMessage,
+// } from "../socket";
 import Sidebar from "../components/Sidebar";
 
 export default function Chat() {
