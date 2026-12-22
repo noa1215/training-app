@@ -2,18 +2,17 @@
 import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 
 import AuthPage from "./pages/AuthPage";
-import Unauthorized from "./pages/Unauthorized";
-import ProtectedRoute from "./components/ProtectedRoute";
-
 import Dashboard from "./pages/Dashboard";
 import Workouts from "./pages/Workouts";
 import ActiveWorkout from "./pages/ActiveWorkout";
 import ActiveWorkoutPage from "./pages/ActiveWorkoutPage";
 import Chat from "./pages/Chat";
 import TrainerAdmin from "./pages/TrainerAdmin";
+import Unauthorized from "./pages/Unauthorized";
 
-import "./components/gymfit.css";
-import "./App.css";
+import ProtectedRoute from "./components/ProtectedRoute";
+
+import "./styles/gymfit.css";
 
 function App() {
   return (
@@ -24,20 +23,15 @@ function App() {
         lang="he"
       >
         <Routes>
-          {/* התחברות */}
+          {/* Public Routes */}
           <Route path="/login" element={<AuthPage />} />
-
-          {/* חוסר הרשאה */}
           <Route path="/unauthorized" element={<Unauthorized />} />
 
-          {/* מסכים שמחייבים התחברות */}
+          {/* Authenticated Users */}
           <Route element={<ProtectedRoute />}>
-            <Route
-              path="/"
-              element={<Navigate to="/dashboard" replace />}
-            />
+            <Route path="/" element={<Navigate to="/dashboard" replace />} />
 
-            {/* דשבורד למאמנת */}
+            {/* Trainer Only */}
             <Route element={<ProtectedRoute allowedRoles={["trainer"]} />}>
               <Route path="/dashboard" element={<Dashboard />} />
               <Route path="/trainer-admin" element={<TrainerAdmin />} />
@@ -52,11 +46,8 @@ function App() {
             <Route path="/chat" element={<Chat />} />
           </Route>
 
-          {/* נתיב לא קיים */}
-          <Route
-            path="*"
-            element={<Navigate to="/login" replace />}
-          />
+          {/* Unknown Routes */}
+          <Route path="*" element={<Navigate to="/login" replace />} />
         </Routes>
       </div>
     </BrowserRouter>
