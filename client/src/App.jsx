@@ -1,4 +1,3 @@
-
 import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 
 import AuthPage from "./pages/AuthPage";
@@ -41,7 +40,7 @@ function App() {
             <Route path="/active-workout" element={<ActiveWorkout />} />
             <Route
               path="/active-workout/:workoutId"
-              element={<ActiveWorkoutPage />}
+              element={<ActiveWorkout />}
             />
             <Route path="/chat" element={<Chat />} />
           </Route>
