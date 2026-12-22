@@ -1,5 +1,5 @@
 import { useNavigate } from 'react-router-dom';
-import Login from '../pages/Login.jsx';
+import LoginScreen from '../components/auth/LoginScreen.jsx';
 import { loginUser, registerUser } from '../api/auth';
 
 export default function AuthPage() {
@@ -18,5 +18,5 @@ export default function AuthPage() {
     });
   };
 
-  return <Login onAuthSubmit={handleAuthSubmit} />;
+  return <LoginScreen onAuthSubmit={handleAuthSubmit} />;
 }
