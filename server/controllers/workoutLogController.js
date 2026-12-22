@@ -1,69 +1,65 @@
 
-import mongoose from "mongoose";
 import WorkoutLog from "../models/WorkoutLog.js";
 import Workout from "../models/Workout.js";
 
-// POST - שמירת אימון שבוצע
 export const createWorkoutLog = async (req, res, next) => {
     try {
         const {
             workoutId,
+            workoutTitle,
             startTime,
             endTime,
             durationSeconds,
             sets
         } = req.body;
 
-        // בדיקת שדות חובה
         if (
             !workoutId ||
             !startTime ||
             !endTime ||
             durationSeconds === undefined ||
-            !Array.isArray(sets) ||
-            sets.length === 0
+            !Array.isArray(sets)
         ) {
             return res.status(400).json({
                 success: false,
-                message: "חסרים נתונים לשמירת האימון"
+                message: "חסרים שדות חובה"
             });
         }
 
-        // בדיקת תקינות מזהה תוכנית האימון
-        if (!mongoose.isValidObjectId(workoutId)) {
-            return res.status(400).json({
-                success: false,
-                message: "מזהה תוכנית האימון אינו תקין"
-            });
-        }
-
-        // בדיקת תקינות התאריכים
         const start = new Date(startTime);
         const end = new Date(endTime);
 
         if (
-            Number.isNaN(start.getTime()) ||
-            Number.isNaN(end.getTime()) ||
-            end < start
-        ) {
-            return res.status(400).json({
-                success: false,
-                message: "תאריכי האימון אינם תקינים"
-            });
-        }
-
-        // בדיקת משך האימון
-        if (
-            !Number.isInteger(durationSeconds) ||
+            isNaN(start.getTime()) ||
+            isNaN(end.getTime()) ||
+            end < start ||
+            !Number.isFinite(durationSeconds) ||
             durationSeconds < 0
         ) {
             return res.status(400).json({
                 success: false,
-                message: "משך האימון אינו תקין"
+                message: "נתוני האימון אינם תקינים"
             });
         }
 
-        // בדיקת תוכנית האימון של המשתמשת
+        for (const set of sets) {
+            if (
+                !set.exerciseId ||
+                !Number.isInteger(set.setNumber) ||
+                set.setNumber <= 0 ||
+                typeof set.weightUsed !== "number" ||
+                set.weightUsed < 0 ||
+                !Number.isInteger(set.repsCompleted) ||
+                set.repsCompleted < 0 ||
+                typeof set.isCompleted !== "boolean"
+            ) {
+                return res.status(400).json({
+                    success: false,
+                    message: "נתוני הסט אינם תקינים"
+                });
+            }
+        }
+
         const workout = await Workout.findOne({
             _id: workoutId,
             userId: req.user._id
@@ -72,60 +68,22 @@ export const createWorkoutLog = async (req, res, next) => {
         if (!workout) {
             return res.status(404).json({
                 success: false,
-                message: "תוכנית האימון לא נמצאה"
+                message: "האימון לא נמצא"
             });
         }
 
-        // בדיקת תקינות הסטים
-        for (const set of sets) {
-            if (
-                !set ||
-                typeof set !== "object" ||
-                !mongoose.isValidObjectId(set.exerciseId) ||
-                !Number.isInteger(set.setNumber) ||
-                set.setNumber < 1 ||
-                !Number.isFinite(set.weightUsed) ||
-                set.weightUsed < 0 ||
-                !Number.isInteger(set.repsCompleted) ||
-                set.repsCompleted < 0
-            ) {
-                return res.status(400).json({
-                    success: false,
-                    message: "נתוני אחד הסטים אינם תקינים"
-                });
-            }
-        }
-
-        // בדיקה שהתרגילים שייכים לתוכנית האימון
-        const workoutExerciseIds = workout.exercises.map(
-            (exercise) => exercise.exerciseId.toString()
-        );
-
-        const validSets = sets.every((set) =>
-            workoutExerciseIds.includes(String(set.exerciseId))
-        );
-
-        if (!validSets) {
-            return res.status(400).json({
-                success: false,
-                message: "נמצא תרגיל שאינו שייך לתוכנית האימון"
-            });
-        }
-
-        // שמירת יומן האימון
         const workoutLog = await WorkoutLog.create({
             userId: req.user._id,
-            workoutId: workout._id,
-            workoutTitle: workout.title,
+            workoutId,
+            workoutTitle,
             startTime: start,
             endTime: end,
             durationSeconds,
             sets
         });
 
-        res.status(201).json({
+        return res.status(201).json({
             success: true,
-            message: "האימון נשמר בהצלחה",
             data: workoutLog
         });
 
@@ -134,16 +92,14 @@ export const createWorkoutLog = async (req, res, next) => {
     }
 };
 
-// GET - שליפת היסטוריית האימונים
 export const getWorkoutLogs = async (req, res, next) => {
     try {
         const workoutLogs = await WorkoutLog.find({
             userId: req.user._id
         }).sort({ createdAt: -1 });
 
-        res.status(200).json({
+        return res.status(200).json({
             success: true,
-            results: workoutLogs.length,
             data: workoutLogs
         });
 
