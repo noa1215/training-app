@@ -3,12 +3,15 @@
 import express from "express";
 import {
     getExercises,
-    getExerciseHeatmap
+    getExerciseHeatmap,
+    generateWorkout
 } from "../controllers/exerciseController.js";
 
 const router = express.Router();
 
 router.get("/", getExercises);
 router.get("/:id/heatmap", getExerciseHeatmap);
+router.post("/generate", generateWorkout);
+
 
 export default router;
