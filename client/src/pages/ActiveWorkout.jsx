@@ -1,36 +1,26 @@
 
 import { useEffect, useMemo, useState } from "react";
-import { useNavigate, useParams } from "react-router-dom";
+import { useParams } from "react-router-dom";
 import api from "../services/api";
 
+import Stopwatch from "../components/Stopwatch";
 import ActiveWorkoutHeader from "../components/activeWorkout/ActiveWorkoutHeader";
 import WorkoutFinishedBanner from "../components/activeWorkout/WorkoutFinishedBanner";
 import ChestPressExercise from "../components/activeWorkout/ChestPressExercise";
 
 export default function ActiveWorkout() {
   const { workoutId } = useParams();
-  const navigate = useNavigate();
 
   const [workout, setWorkout] = useState(null);
   const [sets, setSets] = useState([]);
-  const [seconds, setSeconds] = useState(0);
-  const [running, setRunning] = useState(false);
+  const [elapsedSeconds, setElapsedSeconds] = useState(0);
   const [startedAt, setStartedAt] = useState(null);
+  const [running, setRunning] = useState(false);
   const [finished, setFinished] = useState(false);
   const [saving, setSaving] = useState(false);
   const [saved, setSaved] = useState(false);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
-
-  useEffect(() => {
-    if (!running) return;
-
-    const interval = setInterval(() => {
-      setSeconds((prev) => prev + 1);
-    }, 1000);
-
-    return () => clearInterval(interval);
-  }, [running]);
 
   useEffect(() => {
     async function loadWorkout() {
@@ -91,14 +81,23 @@ export default function ActiveWorkout() {
     ).padStart(2, "0")}`;
   };
 
-  const toggleTimer = () => {
-    if (finished) return;
+  const handleStart = () => {
+    if (finished || saved) return;
 
-    if (!startedAt) {
-      setStartedAt(new Date());
-    }
+    setStartedAt((prev) => prev ?? new Date());
+    setRunning(true);
+  };
 
-    setRunning((prev) => !prev);
+  const handleStop = () => {
+    setRunning(false);
+  };
+
+  const handleReset = () => {
+    if (finished || saved) return;
+
+    setStartedAt(null);
+    setElapsedSeconds(0);
+    setRunning(false);
   };
 
   const updateSet = (exerciseId, setNumber, changes) => {
@@ -157,7 +156,7 @@ export default function ActiveWorkout() {
       workoutTitle: workout.title,
       startTime: startedAt.toISOString(),
       endTime: new Date().toISOString(),
-      durationSeconds: seconds,
+      durationSeconds: elapsedSeconds,
       sets: sets.map((set) => ({
         exerciseId: set.exerciseId,
         setNumber: set.setNumber,
@@ -192,15 +191,22 @@ export default function ActiveWorkout() {
       <ActiveWorkoutHeader
         workoutTitle={workout.title}
         formatTime={formatTime}
-        seconds={seconds}
+        seconds={elapsedSeconds}
         running={running}
         finished={finished}
-        toggleTimer={toggleTimer}
+        toggleTimer={running ? handleStop : handleStart}
         handleFinishWorkout={handleFinishWorkout}
         saving={saving}
       />
 
       <main className="flex-1 max-w-4xl w-full mx-auto p-gutter-md lg:p-gutter-xl flex flex-col gap-gutter-lg">
+        <Stopwatch
+          onStart={handleStart}
+          onStop={handleStop}
+          onReset={handleReset}
+          onTick={setElapsedSeconds}
+        />
+
         <WorkoutFinishedBanner finished={saved} />
 
         <p className="text-label-sm text-on-surface-variant">
