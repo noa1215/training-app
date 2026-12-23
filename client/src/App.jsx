@@ -22,7 +22,7 @@ export default function App() {
         <Route path="/unauthorized" element={<Unauthorized />} />
 
         {/* Authenticated Users */}
-        <Route element={<ProtectedRoute />}>
+        {/* <Route element={<ProtectedRoute />}> */}
 
           <Route path="/" element={<Navigate to="/dashboard" replace />} />
 
@@ -36,7 +36,7 @@ export default function App() {
             <Route path="/trainer-admin" element={<TrainerAdmin />} />
           </Route>
 
-        </Route>
+        {/* </Route> */}
 
         {/* Unknown Routes */}
         <Route path="*" element={<Navigate to="/" replace />} />

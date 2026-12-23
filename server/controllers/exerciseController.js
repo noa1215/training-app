@@ -38,3 +38,31 @@ export const getExercises = async (req, res) => {
         });
     }
 };
+export const getExerciseHeatmap = async (req, res) => {
+    try {
+        const { id } = req.params;
+
+        const response = await fetch(
+            `https://api.gymfit-api.com/v2/exercises/${encodeURIComponent(id)}/heatmap`,
+            {
+                headers: {
+                    "X-API-Key": process.env.GYMFIT_API_KEY
+                }
+            }
+        );
+
+        if (!response.ok) {
+            return res.sendStatus(response.status);
+        }
+
+        const svg = await response.text();
+
+        res.set("Content-Type", "image/svg+xml");
+        res.set("Cache-Control", "private, max-age=86400");
+
+        res.send(svg);
+
+    } catch (error) {
+        res.sendStatus(500);
+    }
+};
