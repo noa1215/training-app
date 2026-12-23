@@ -26,9 +26,15 @@ function App() {
           <Route path="/login" element={<AuthPage />} />
           <Route path="/unauthorized" element={<Unauthorized />} />
 
-          {/* Authenticated Users */}
-          <Route element={<ProtectedRoute />}>
-            <Route path="/" element={<Navigate to="/dashboard" replace />} />
+        {/* Authenticated Users */}
+        <Route element={<ProtectedRoute />}>
+
+          <Route path="/" element={<Navigate to="/dashboard" replace />} />
+
+          <Route path="/dashboard" element={<Dashboard />} />
+          <Route path="/workouts" element={<Workouts />} />
+          <Route path="/active-workout" element={<ActiveWorkout />} />
+          <Route path="/chat" element={<Chat />} />
 
             {/* Trainer Only */}
             <Route element={<ProtectedRoute allowedRoles={["trainer"]} />}>
@@ -36,14 +42,7 @@ function App() {
               <Route path="/trainer-admin" element={<TrainerAdmin />} />
             </Route>
 
-            <Route path="/workouts" element={<Workouts />} />
-            <Route path="/active-workout" element={<ActiveWorkout />} />
-            <Route
-              path="/active-workout/:workoutId"
-              element={<ActiveWorkout />}
-            />
-            <Route path="/chat" element={<Chat />} />
-          </Route>
+        </Route>
 
           {/* Unknown Routes */}
           <Route path="*" element={<Navigate to="/login" replace />} />
