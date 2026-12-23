@@ -4,6 +4,7 @@ import AuthPage from "./pages/AuthPage";
 import Dashboard from "./pages/Dashboard";
 import Workouts from "./pages/Workouts";
 import ActiveWorkout from "./pages/ActiveWorkout";
+import ActiveWorkoutPage from "./pages/ActiveWorkoutPage";
 import Chat from "./pages/Chat";
 import TrainerAdmin from "./pages/TrainerAdmin";
 import Unauthorized from "./pages/Unauthorized";
@@ -12,14 +13,18 @@ import ProtectedRoute from "./components/ProtectedRoute";
 
 import "./styles/gymfit.css";
 
-export default function App() {
+function App() {
   return (
     <BrowserRouter>
-      <Routes>
-
-        {/* Public Routes */}
-        <Route path="/login" element={<AuthPage />} />
-        <Route path="/unauthorized" element={<Unauthorized />} />
+      <div
+        className="gymfit-app bg-surface text-on-surface font-body antialiased"
+        dir="rtl"
+        lang="he"
+      >
+        <Routes>
+          {/* Public Routes */}
+          <Route path="/login" element={<AuthPage />} />
+          <Route path="/unauthorized" element={<Unauthorized />} />
 
         {/* Authenticated Users */}
         <Route element={<ProtectedRoute />}>
@@ -31,17 +36,20 @@ export default function App() {
           <Route path="/active-workout" element={<ActiveWorkout />} />
           <Route path="/chat" element={<Chat />} />
 
-          {/* Trainer Only */}
-          <Route element={<ProtectedRoute allowedRoles={["trainer"]} />}>
-            <Route path="/trainer-admin" element={<TrainerAdmin />} />
-          </Route>
+            {/* Trainer Only */}
+            <Route element={<ProtectedRoute allowedRoles={["trainer"]} />}>
+              <Route path="/dashboard" element={<Dashboard />} />
+              <Route path="/trainer-admin" element={<TrainerAdmin />} />
+            </Route>
 
         </Route>
 
-        {/* Unknown Routes */}
-        <Route path="*" element={<Navigate to="/" replace />} />
-
-      </Routes>
+          {/* Unknown Routes */}
+          <Route path="*" element={<Navigate to="/login" replace />} />
+        </Routes>
+      </div>
     </BrowserRouter>
   );
 }
+
+export default App;
