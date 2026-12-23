@@ -12,21 +12,20 @@ export default function WorkoutBuilder({
   saveError
 }) {
   const [saving, setSaving] = useState(false);
+const handleSave = async () => {
+  try {
+    await saveWorkout(builderTitle);
 
-  async function handleSave() {
-    if (!builderTitle.trim() || selectedExercises.length === 0 || saving) {
-      return;
-    }
+    // גלילה חלקה לראש העמוד לאחר שמירה מוצלחת
+    window.scrollTo({
+      top: 0,
+      behavior: "smooth"
+    });
 
-    try {
-      setSaving(true);
-      await saveWorkout(builderTitle);
-    } catch (error) {
-      console.error("Failed to save workout:", error);
-    } finally {
-      setSaving(false);
-    }
+  } catch (error) {
+    console.error("Failed to save workout:", error);
   }
+};
 
   return (
     <div className="lg:col-span-5 bg-surface-container border border-outline-variant rounded-md p-gutter-lg flex flex-col gap-gutter-md">
