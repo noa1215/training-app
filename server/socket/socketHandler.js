@@ -3,6 +3,7 @@
 // socket/socketHandler.js
 import { Server } from "socket.io";
 import jwt from "jsonwebtoken";
+import mongoose from "mongoose";
 import User from "../models/User.js";
 import ChatMessage from "../models/ChatMessage.js";
 
@@ -36,8 +37,18 @@ export const initSocket = (httpServer) => {
       `Socket connected: ${socket.user.fullName} (${socket.user.role})`,
     );
 
+    // חדר אישי: לשם נשלחות התראות על הודעות חדשות
+    socket.join(`user:${socket.user._id}`);
+
+    // חדר משותף לכל המאמנות: לשם נשלחות התראות סיום אימון
+    if (socket.user.role === "trainer") socket.join("trainers");
+
     socket.on("chat:join", async ({ otherUserId }, ack) => {
       try {
+        if (!mongoose.isValidObjectId(otherUserId)) {
+          return ack?.({ ok: false, message: "מזהה משתמשת לא תקין" });
+        }
+
         const other = await User.findById(otherUserId);
         if (!other) return ack?.({ ok: false, message: "המשתמשת לא נמצאה" });
 
@@ -77,7 +88,7 @@ export const initSocket = (httpServer) => {
           message: clean,
         });
 
-        // שליחה לחדר, עם הנתונים מההודעה ששמרנו
+        // שליחה לחדר השיחה, עם הנתונים מההודעה ששמרנו
         io.to(room).emit("receive_message", {
           id: saved._id,
           from: String(socket.user._id),
@@ -85,10 +96,33 @@ export const initSocket = (httpServer) => {
           text: saved.message,
           createdAt: saved.createdAt,
         });
+
+        // התראה אישית למקבלת, גם אם אינה בחדר השיחה
+        io.to(`user:${otherUserId}`).emit("message_notification", {
+          id: String(saved._id),
+          from: String(socket.user._id),
+          fullName: socket.user.fullName,
+          text: saved.message.slice(0, 100),
+          createdAt: saved.createdAt,
+        });
+
         ack?.({ ok: true });
       } catch (err) {
-        console.error("chat:message error:", err);
+        console.error("send_message error:", err);
         ack?.({ ok: false, message: "שגיאת שרת" });
+      }
+    });
+
+    // סימון הודעות כנקראו (הודעות שהגיעו בזמן שהשיחה פתוחה)
+    socket.on("chat:read", async ({ otherUserId }) => {
+      try {
+        if (!mongoose.isValidObjectId(otherUserId)) return;
+        await ChatMessage.updateMany(
+          { senderId: otherUserId, receiverId: socket.user._id, isRead: false },
+          { $set: { isRead: true } },
+        );
+      } catch (err) {
+        console.error("chat:read error:", err);
       }
     });
 

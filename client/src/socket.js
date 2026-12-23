@@ -44,11 +44,21 @@ export const leaveChat = (otherUserId) => socket?.emit('chat:leave', { otherUser
 export const sendMessage = (otherUserId, text) =>
   emitWithAck('send_message', { otherUserId, text });
 
+export const markChatRead = (otherUserId) =>
+  socket?.emit('chat:read', { otherUserId });
+
 // מחזירה פונקציית ניקוי, לשימוש ב-useEffect
 export const onReceiveMessage = (callback) => {
   if (!socket) return () => {};
   socket.on('receive_message', callback);
   return () => socket.off('receive_message', callback);
+};
+
+// התראה על הודעה חדשה, מכל שיחה
+export const onMessageNotification = (callback) => {
+  if (!socket) return () => {};
+  socket.on('message_notification', callback);
+  return () => socket.off('message_notification', callback);
 };
 
 // ===== התראות סיום אימון =====
