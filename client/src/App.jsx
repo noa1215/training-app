@@ -1,22 +1,19 @@
+import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 
-import React from "react";
-import {
-  BrowserRouter,
-  Routes,
-  Route,
-  Navigate
-} from "react-router-dom";
-
-import Login from "./pages/Login";
+import AuthPage from "./pages/AuthPage";
 import Dashboard from "./pages/Dashboard";
 import Workouts from "./pages/Workouts";
 import ActiveWorkout from "./pages/ActiveWorkout";
+import ActiveWorkoutPage from "./pages/ActiveWorkoutPage";
 import Chat from "./pages/Chat";
 import TrainerAdmin from "./pages/TrainerAdmin";
+import Unauthorized from "./pages/Unauthorized";
 
-import "./components/gymfit.css";
+import ProtectedRoute from "./components/ProtectedRoute";
 
-export default function App() {
+import "./styles/gymfit.css";
+
+function App() {
   return (
     <BrowserRouter>
       <div
@@ -25,16 +22,34 @@ export default function App() {
         lang="he"
       >
         <Routes>
-          <Route path="/" element={<Navigate to="/login" replace />} />
-          <Route path="/login" element={<Login />} />
+          {/* Public Routes */}
+          <Route path="/login" element={<AuthPage />} />
+          <Route path="/unauthorized" element={<Unauthorized />} />
+
+        {/* Authenticated Users */}
+        <Route element={<ProtectedRoute />}>
+
+          <Route path="/" element={<Navigate to="/dashboard" replace />} />
+
           <Route path="/dashboard" element={<Dashboard />} />
           <Route path="/workouts" element={<Workouts />} />
           <Route path="/active-workout" element={<ActiveWorkout />} />
           <Route path="/chat" element={<Chat />} />
-          <Route path="/trainer-admin" element={<TrainerAdmin />} />
+
+            {/* Trainer Only */}
+            <Route element={<ProtectedRoute allowedRoles={["trainer"]} />}>
+              <Route path="/dashboard" element={<Dashboard />} />
+              <Route path="/trainer-admin" element={<TrainerAdmin />} />
+            </Route>
+
+        </Route>
+
+          {/* Unknown Routes */}
           <Route path="*" element={<Navigate to="/login" replace />} />
         </Routes>
       </div>
     </BrowserRouter>
   );
 }
+
+export default App;

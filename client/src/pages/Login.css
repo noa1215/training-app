@@ -1,0 +1,281 @@
+@import url('https://fonts.googleapis.com/css2?family=Assistant:wght@400;600;700&family=Heebo:wght@500;600;700;800&family=Source+Code+Pro:wght@600;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block');
+
+.gymfit-auth {
+  --primary: #d4f828;
+  --on-primary: #0e1013;
+  --primary-container: #262e07;
+  --on-primary-container: #e2ff59;
+  --surface: #0e1013;
+  --surface-low: #14171c;
+  --surface-container: #1a1e25;
+  --surface-high: #222730;
+  --on-surface: #f8fafc;
+  --muted: #94a3b8;
+  --outline-variant: #262b35;
+  --success: #22c55e;
+  --error: #ef4444;
+  --error-container: #450a0a;
+  --info: #38bdf8;
+  --font-heading: 'Heebo', sans-serif;
+  --font-body: 'Assistant', sans-serif;
+  --font-mono: 'Source Code Pro', monospace;
+  min-height: 100vh;
+  min-height: 100dvh;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  background: var(--surface);
+  color: var(--on-surface);
+  font-family: var(--font-body);
+  font-size: 16px;
+  line-height: 1.5;
+  color-scheme: dark;
+  -webkit-font-smoothing: antialiased;
+}
+
+.gymfit-auth, .gymfit-auth *, .gymfit-auth *::before, .gymfit-auth *::after {
+  box-sizing: border-box;
+}
+
+.gymfit-auth h1, .gymfit-auth h2, .gymfit-auth p, .gymfit-auth fieldset {
+  margin: 0;
+}
+
+.gymfit-auth button, .gymfit-auth input {
+  font: inherit;
+}
+
+.gymfit-auth button {
+  cursor: pointer;
+}
+
+.gymfit-auth button:disabled {
+  cursor: not-allowed;
+  opacity: .65;
+}
+
+.gymfit-auth button:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+
+.gymfit-auth .material-symbols-outlined {
+  font-family: 'Material Symbols Outlined';
+  font-weight: normal;
+  font-style: normal;
+  font-size: 24px;
+  display: inline-block;
+  width: 1em;
+  height: 1em;
+  line-height: 1;
+  overflow: hidden;
+  white-space: nowrap;
+  direction: ltr;
+  vertical-align: middle;
+  font-feature-settings: 'liga';
+  -webkit-font-smoothing: antialiased;
+  flex-shrink: 0;
+}
+
+/* Brand panel */
+.gymfit-brand-panel {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 32px;
+  padding: 24px;
+  background: var(--surface-low);
+  border-bottom: 1px solid var(--outline-variant);
+}
+
+.gymfit-logo {
+  display: inline-flex;
+  align-items: center;
+  align-self: flex-start;
+  gap: 12px;
+  font: 700 24px/32px var(--font-heading);
+  letter-spacing: -.025em;
+}
+
+.gymfit-logo svg { color: var(--primary); flex-shrink: 0; }
+
+.gymfit-brand-content {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  max-width: 448px;
+}
+
+.gymfit-brand-content h1 {
+  font: 800 32px/38px var(--font-heading);
+  letter-spacing: -.25px;
+  text-wrap: balance;
+}
+
+.gymfit-brand-content > p {
+  color: var(--muted);
+  font-size: 16px;
+  line-height: 24px;
+  text-wrap: pretty;
+}
+
+.gymfit-stats {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  padding-top: 16px;
+}
+
+.gymfit-stat {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 16px;
+  background: var(--surface-container);
+  border: 1px solid var(--outline-variant);
+  border-radius: 12px;
+}
+
+.gymfit-stat strong {
+  color: var(--primary);
+  font: 700 24px/32px var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+.gymfit-stat > span {
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 20px;
+}
+
+.gymfit-brand-footer {
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 16px;
+}
+
+/* Auth card */
+.gymfit-auth-main {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+}
+
+.gymfit-auth-card {
+  width: 100%;
+  max-width: 448px;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  padding: 24px;
+  background: var(--surface-container);
+  border: 1px solid var(--outline-variant);
+  border-radius: 16px;
+}
+
+.gymfit-auth-tabs {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 4px;
+  padding: 4px;
+  background: var(--surface-low);
+  border: 1px solid var(--outline-variant);
+  border-radius: 8px;
+}
+
+.gymfit-auth .gymfit-tab {
+  padding: 10px 16px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--muted);
+  font: 600 14px/20px var(--font-heading);
+  transition: background-color 120ms ease-out, color 120ms ease-out;
+}
+
+.gymfit-tab:not(.is-active):hover { color: var(--on-surface); }
+.gymfit-auth .gymfit-tab.is-active { background: var(--primary); color: var(--on-primary); }
+
+.gymfit-auth-header { display: flex; flex-direction: column; gap: 4px; }
+.gymfit-auth-header h2 { font: 700 24px/32px var(--font-heading); }
+.gymfit-auth-header p { color: var(--muted); font-size: 14px; line-height: 20px; }
+
+.gymfit-auth-form { display: flex; flex-direction: column; gap: 16px; }
+.gymfit-field { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.gymfit-field > span, .gymfit-field-heading > label, .gymfit-role-field legend {
+  font: 600 14px/20px var(--font-heading);
+  color: var(--on-surface);
+}
+
+.gymfit-field-heading { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.gymfit-input-wrap { position: relative; display: flex; align-items: center; }
+.gymfit-auth .gymfit-field input {
+  width: 100%;
+  min-width: 0;
+  border: 1px solid var(--outline-variant);
+  border-radius: 8px;
+  background: var(--surface-high);
+  color: var(--on-surface);
+  padding: 10px 14px;
+  font: 400 16px/24px var(--font-body);
+  outline: none;
+}
+.gymfit-auth .gymfit-field input::placeholder { color: var(--muted); opacity: 1; }
+.gymfit-auth .gymfit-field input:focus { border-color: var(--primary); box-shadow: 0 0 0 1px var(--primary); }
+.gymfit-auth .gymfit-field .gymfit-input-with-icon { padding-right: 40px; text-align: right; }
+.gymfit-auth .gymfit-field .gymfit-password-input { padding-right: 40px; padding-left: 40px; text-align: right; }
+.gymfit-input-icon { position: absolute; right: 12px; top: 50%; transform: translateY(-50%); color: var(--muted); pointer-events: none; }
+.gymfit-auth .gymfit-forgot-password { padding: 0; border: 0; background: transparent; color: var(--primary); font: 500 12px/16px var(--font-heading); }
+.gymfit-forgot-password:hover { text-decoration: underline; }
+.gymfit-auth .gymfit-password-toggle { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); padding: 0; display: grid; place-items: center; background: transparent; border: 0; color: var(--muted); }
+.gymfit-password-toggle:hover { color: var(--on-surface); }
+.gymfit-password-toggle .material-symbols-outlined { font-size: 18px; }
+
+/* Register role selection */
+.gymfit-role-field { padding: 0; border: 0; min-width: 0; }
+.gymfit-role-field legend { padding: 0; margin-bottom: 4px; }
+.gymfit-role-options { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.gymfit-role-option { cursor: pointer; position: relative; }
+.gymfit-role-option input { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
+.gymfit-role-card { display: flex; flex-direction: column; gap: 4px; height: 100%; padding: 12px; border: 1px solid var(--outline-variant); border-radius: 8px; background: var(--surface-low); transition: background-color 120ms ease-out, border-color 120ms ease-out; }
+.gymfit-role-option input:checked + .gymfit-role-card { background: var(--primary-container); border-color: var(--primary); }
+.gymfit-role-option input:focus-visible + .gymfit-role-card { outline: 2px solid var(--primary); outline-offset: 2px; }
+.gymfit-role-title { display: flex; align-items: center; gap: 8px; font: 600 14px/20px var(--font-heading); }
+.gymfit-role-title .material-symbols-outlined { color: var(--primary); font-size: 16px; }
+.gymfit-role-description { color: var(--muted); font-size: 12px; line-height: 16px; }
+
+/* Form states */
+.gymfit-feedback { padding: 10px 14px; border: 1px solid; border-radius: 8px; font-size: 14px; line-height: 20px; overflow-wrap: anywhere; }
+.gymfit-feedback--success { background: var(--primary-container); border-color: var(--primary); color: var(--on-primary-container); }
+.gymfit-feedback--error { background: var(--error-container); border-color: var(--error); color: #fecaca; }
+.gymfit-feedback--info { background: var(--surface-low); border-color: var(--info); color: #bae6fd; }
+.gymfit-auth .gymfit-submit { display: flex; justify-content: center; align-items: center; width: 100%; padding: 12px 24px; border: 0; border-radius: 8px; background: var(--primary); color: var(--on-primary); font: 600 14px/20px var(--font-heading); transition: background-color 120ms ease-out; }
+.gymfit-submit:not(:disabled):hover { background: var(--on-primary-container); }
+.gymfit-security-note { display: flex; align-items: center; justify-content: center; gap: 8px; border-top: 1px solid var(--outline-variant); padding-top: 8px; font: 500 12px/16px var(--font-heading); color: var(--muted); }
+.gymfit-security-note .material-symbols-outlined { color: var(--success); font-size: 16px; }
+
+/* Desktop */
+@media (min-width: 1024px) {
+  .gymfit-auth { flex-direction: row; }
+  .gymfit-brand-panel { width: 41.666667%; flex-shrink: 0; padding: 32px; border-bottom: 0; border-left: 1px solid var(--outline-variant); }
+  .gymfit-brand-content h1 { font-size: 44px; line-height: 52px; letter-spacing: -.5px; }
+  .gymfit-auth-main, .gymfit-auth-card { padding: 32px; }
+}
+
+@media (max-width: 400px) {
+  .gymfit-brand-panel, .gymfit-auth-main { padding: 16px; }
+  .gymfit-auth-card { padding: 20px; }
+  .gymfit-stats { gap: 8px; }
+  .gymfit-stat { padding: 12px; }
+  .gymfit-stat strong { font-size: 20px; }
+  .gymfit-auth .gymfit-tab { padding-inline: 8px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gymfit-auth *, .gymfit-auth *::before, .gymfit-auth *::after { transition: none !important; }
+}
