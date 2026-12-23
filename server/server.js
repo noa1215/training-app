@@ -7,11 +7,15 @@ import express from "express";
 import cors from "cors";
 
 import connectDB from "./config/db.js";
+import errorHandler from "./middlewares/errorHandler.js";
+
 import authRoutes from "./routes/authRoutes.js";
 import exerciseRoutes from "./routes/exerciseRoutes.js";
-import { initSocket } from './socket/socketHandler.js';
-import chatRoutes from './routes/chatRoutes.js';
-import trainerRoutes from './routes/trainerRoutes.js';
+import workoutLogRoutes from "./routes/workoutLogRoutes.js";
+import chatRoutes from "./routes/chatRoutes.js";
+import trainerRoutes from "./routes/trainerRoutes.js";
+
+import { initSocket } from "./socket/socketHandler.js";
 
 const app = express();
 
@@ -19,16 +23,19 @@ const app = express();
 app.use(cors({ origin: "http://localhost:5173" }));
 app.use(express.json());
 
+// Routes
 app.use("/api/v1/auth", authRoutes);
 app.use("/api/v1/exercises", exerciseRoutes);
-app.use('/api/v1/chat', chatRoutes);
-app.use('/api/v1/trainer', trainerRoutes);
+app.use("/api/v1/workout-logs", workoutLogRoutes);
+app.use("/api/v1/chat", chatRoutes);
+app.use("/api/v1/trainer", trainerRoutes);
 
-
+// בדיקת תקינות השרת
 app.get("/", (req, res) => {
   res.send("Training App Server is running!");
 });
 
+// נתיב שלא נמצא
 app.use((req, res) => {
   res.status(404).json({
     status: "fail",
@@ -36,6 +43,10 @@ app.use((req, res) => {
   });
 });
 
+// טיפול בשגיאות - חייב להישאר אחרון
+app.use(errorHandler);
+
+// יצירת שרת HTTP עבור Express ו-Socket.IO
 const server = http.createServer(app);
 
 // אתחול Socket.IO

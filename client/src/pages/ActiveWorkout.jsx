@@ -1,18 +1,235 @@
+
+import { useEffect, useMemo, useState } from "react";
+import { useParams } from "react-router-dom";
+import api from "../services/api";
+
+import Stopwatch from "../components/Stopwatch";
 import ActiveWorkoutHeader from "../components/activeWorkout/ActiveWorkoutHeader";
 import WorkoutFinishedBanner from "../components/activeWorkout/WorkoutFinishedBanner";
 import ChestPressExercise from "../components/activeWorkout/ChestPressExercise";
-import RowExercise from "../components/activeWorkout/RowExercise";
-import useActiveWorkout from "../hooks/useActiveWorkout";
 
 export default function ActiveWorkout() {
-  const { formatTime, seconds, running, finished, toggleTimer, handleFinishWorkout, completedSets, toggleSet } = useActiveWorkout();
+  const { workoutId } = useParams();
+
+  const [workout, setWorkout] = useState(null);
+  const [sets, setSets] = useState([]);
+  const [elapsedSeconds, setElapsedSeconds] = useState(0);
+  const [startedAt, setStartedAt] = useState(null);
+  const [running, setRunning] = useState(false);
+  const [finished, setFinished] = useState(false);
+  const [saving, setSaving] = useState(false);
+  const [saved, setSaved] = useState(false);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+
+  useEffect(() => {
+    async function loadWorkout() {
+      try {
+        const response = await api.get(`/workouts/${workoutId}`);
+        const data = response.data?.data ?? response.data;
+
+        setWorkout(data);
+
+        const orderedExercises = [...(data.exercises || [])].sort(
+          (a, b) => a.orderIndex - b.orderIndex
+        );
+
+        const initialSets = [];
+
+        orderedExercises.forEach((exercise) => {
+          for (let i = 1; i <= exercise.targetSets; i++) {
+            initialSets.push({
+              exerciseId:
+                typeof exercise.exerciseId === "object"
+                  ? exercise.exerciseId._id
+                  : exercise.exerciseId,
+              exerciseName:
+                exercise.exerciseId?.name || exercise.name || "תרגיל",
+              muscleGroup: exercise.muscleGroup || "",
+              targetSets: exercise.targetSets,
+              targetReps: exercise.targetReps,
+              setNumber: i,
+              weight: String(exercise.targetWeight ?? ""),
+              reps: String(exercise.targetReps ?? ""),
+              completed: false,
+            });
+          }
+        });
+
+        setSets(initialSets);
+      } catch (err) {
+        setError("לא הצלחנו לטעון את האימון");
+      } finally {
+        setLoading(false);
+      }
+    }
+
+    if (workoutId) {
+      loadWorkout();
+    } else {
+      setLoading(false);
+      setError("לא התקבל מזהה אימון");
+    }
+  }, [workoutId]);
+
+  const formatTime = (value) => {
+    const minutes = Math.floor(value / 60);
+    const remainingSeconds = value % 60;
+
+    return `${String(minutes).padStart(2, "0")}:${String(
+      remainingSeconds
+    ).padStart(2, "0")}`;
+  };
+
+  const handleStart = () => {
+    if (finished || saved) return;
+
+    setStartedAt((prev) => prev ?? new Date());
+    setRunning(true);
+  };
+
+  const handleStop = () => {
+    setRunning(false);
+  };
+
+  const handleReset = () => {
+    if (finished || saved) return;
+
+    setStartedAt(null);
+    setElapsedSeconds(0);
+    setRunning(false);
+  };
+
+  const updateSet = (exerciseId, setNumber, changes) => {
+    setSets((prev) =>
+      prev.map((set) =>
+        set.exerciseId === exerciseId && set.setNumber === setNumber
+          ? { ...set, ...changes }
+          : set
+      )
+    );
+  };
+
+  const exercises = useMemo(() => {
+    const groups = [];
+
+    sets.forEach((set) => {
+      let group = groups.find(
+        (item) => item.exerciseId === set.exerciseId
+      );
+
+      if (!group) {
+        group = {
+          exerciseId: set.exerciseId,
+          name: set.exerciseName,
+          muscleGroup: set.muscleGroup,
+          targetSets: set.targetSets,
+          targetReps: set.targetReps,
+          sets: [],
+        };
+
+        groups.push(group);
+      }
+
+      group.sets.push(set);
+    });
+
+    return groups;
+  }, [sets]);
+
+  const completedCount = sets.filter((set) => set.completed).length;
+
+  const handleFinishWorkout = async () => {
+    if (!startedAt) {
+      setError("יש להתחיל את האימון לפני שמסיימים אותו");
+      return;
+    }
+
+    if (saving || saved) return;
+
+    setSaving(true);
+    setError("");
+    setRunning(false);
+
+    const payload = {
+      workoutId: workout._id,
+      workoutTitle: workout.title,
+      startTime: startedAt.toISOString(),
+      endTime: new Date().toISOString(),
+      durationSeconds: elapsedSeconds,
+      sets: sets.map((set) => ({
+        exerciseId: set.exerciseId,
+        setNumber: set.setNumber,
+        weightUsed: Number(set.weight) || 0,
+        repsCompleted: Number.parseInt(set.reps, 10) || 0,
+        isCompleted: set.completed,
+      })),
+    };
+
+    try {
+      await api.post("/workout-logs", payload);
+      setSaved(true);
+      setFinished(true);
+    } catch (err) {
+      setError(
+        err.response?.data?.message || "שמירת האימון נכשלה. נסי שוב."
+      );
+      setRunning(true);
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  if (loading) return <p dir="rtl">טוענים את האימון...</p>;
+
+  if (!workout) {
+    return <p dir="rtl">{error || "האימון לא נמצא"}</p>;
+  }
+
   return (
-    <div className="min-h-screen flex flex-col">
-        <ActiveWorkoutHeader formatTime={formatTime} seconds={seconds} running={running} finished={finished} toggleTimer={toggleTimer} handleFinishWorkout={handleFinishWorkout} />
+    <div className="min-h-screen flex flex-col" dir="rtl">
+      <ActiveWorkoutHeader
+        workoutTitle={workout.title}
+        formatTime={formatTime}
+        seconds={elapsedSeconds}
+        running={running}
+        finished={finished}
+        toggleTimer={running ? handleStop : handleStart}
+        handleFinishWorkout={handleFinishWorkout}
+        saving={saving}
+      />
+
       <main className="flex-1 max-w-4xl w-full mx-auto p-gutter-md lg:p-gutter-xl flex flex-col gap-gutter-lg">
-        <WorkoutFinishedBanner finished={finished} />
-        <ChestPressExercise completedSets={completedSets} toggleSet={toggleSet} />
-        <RowExercise completedSets={completedSets} toggleSet={toggleSet} />
+        <Stopwatch
+          onStart={handleStart}
+          onStop={handleStop}
+          onReset={handleReset}
+          onTick={setElapsedSeconds}
+        />
+
+        <WorkoutFinishedBanner finished={saved} />
+
+        <p className="text-label-sm text-on-surface-variant">
+          הושלמו {completedCount} מתוך {sets.length} סטים
+        </p>
+
+        {exercises.map((exercise, index) => (
+          <ChestPressExercise
+            key={exercise.exerciseId}
+            exercise={exercise}
+            exerciseNumber={index + 1}
+            totalExercises={exercises.length}
+            onUpdateSet={updateSet}
+          />
+        ))}
+
+        {error && (
+          <p role="alert" className="text-error">
+            {error}
+          </p>
+        )}
+
+        {saving && <p>האימון נשמר...</p>}
       </main>
     </div>
   );
