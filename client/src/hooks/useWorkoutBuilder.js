@@ -146,6 +146,37 @@ export default function useWorkoutBuilder() {
     }
   }
 
+  async function setCurrentWorkout(workoutId) {
+  try {
+    const token = localStorage.getItem("token");
+
+    const response = await fetch(
+      `http://localhost:3000/api/v1/workouts/${workoutId}/set-current`,
+      {
+        method: "PUT",
+        headers: {
+          Authorization: `Bearer ${token}`
+        }
+      }
+    );
+
+    const data = await response.json();
+
+    if (!response.ok) {
+      throw new Error(data.message || "Failed to set current workout");
+    }
+
+    // רענון כל האימונים לאחר העדכון
+    await getMyWorkouts();
+
+    return data;
+
+  } catch (error) {
+    console.error("Set current workout error:", error);
+    throw error;
+  }
+}
+
   return {
     category,
     setCategory,
@@ -158,6 +189,7 @@ export default function useWorkoutBuilder() {
     addExercise,
     removeExercise,
     saveWorkout,
+    setCurrentWorkout,
 
     // נתוני האימונים השמורים
     workouts,
