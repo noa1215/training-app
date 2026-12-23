@@ -19,6 +19,7 @@ export default function Workouts() {
         <WorkoutPlans
           workouts={workoutBuilder.workouts}
           workoutsLoading={workoutBuilder.workoutsLoading}
+          onSetCurrent={workoutBuilder.setCurrentWorkout}
         />
 
         <section className="grid grid-cols-1 lg:grid-cols-12 gap-gutter-lg items-start">
