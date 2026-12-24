@@ -1,7 +1,7 @@
 import { Link, NavLink } from "react-router-dom";
 import { useNavigate } from "react-router-dom";
 import { disconnectSocket } from "../socket";
-import AIWorkoutLauncher from "/src/components/workouts/AIWorkoutLauncher.jsx";
+import AIWorkoutLauncher from "../components/workouts/AIWorkoutLauncher.jsx";
 export default function Sidebar() {
   const navigate = useNavigate();
 
@@ -91,7 +91,7 @@ export default function Sidebar() {
             </span>
             <span data-design-text-token="label-lg">האימונים שלי</span>
           </NavLink>
-          <NavLink>
+         
           <div className="flex items-center gap-3 px-3 py-2">
     <AIWorkoutLauncher />
 
@@ -99,7 +99,7 @@ export default function Sidebar() {
         אימון עם AI
     </span>
 </div>
-</NavLink>
+
           <NavLink
             className={({ isActive }) =>
               isActive
