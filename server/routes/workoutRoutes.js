@@ -4,6 +4,7 @@ import express from 'express';
 import {
   createWorkout,
   getMyWorkouts,
+  getWorkoutById,
   setCurrentWorkout
 } from '../controllers/workoutController.js';
 
@@ -24,6 +25,10 @@ router.post('/', createWorkout);
 
 // שליפת האימונים של המשתמש המחובר
 router.get('/my-workouts', getMyWorkouts);
+
+
+// שליפת אימון לפי מזהה
+router.get('/:id', getWorkoutById);
 
 
 // הגדרת אימון כאימון הנוכחי
