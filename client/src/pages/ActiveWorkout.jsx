@@ -23,6 +23,16 @@ export default function ActiveWorkout() {
   const [error, setError] = useState("");
 
   useEffect(() => {
+    if (!running || finished || saved) return;
+
+    const interval = setInterval(() => {
+      setElapsedSeconds((previous) => previous + 1);
+    }, 1000);
+
+    return () => clearInterval(interval);
+  }, [running, finished, saved]);
+
+  useEffect(() => {
     async function loadWorkout() {
       try {
         const response = await api.get(`/workouts/${workoutId}`);
@@ -57,7 +67,7 @@ export default function ActiveWorkout() {
         });
 
         setSets(initialSets);
-      } catch (err) {
+      } catch {
         setError("לא הצלחנו לטעון את האימון");
       } finally {
         setLoading(false);
@@ -66,10 +76,15 @@ export default function ActiveWorkout() {
 
     if (workoutId) {
       loadWorkout();
-    } else {
+      return undefined;
+    }
+
+    const timeoutId = window.setTimeout(() => {
       setLoading(false);
       setError("לא התקבל מזהה אימון");
-    }
+    }, 0);
+
+    return () => window.clearTimeout(timeoutId);
   }, [workoutId]);
 
   const formatTime = (value) => {
@@ -201,10 +216,10 @@ export default function ActiveWorkout() {
 
       <main className="flex-1 max-w-4xl w-full mx-auto p-gutter-md lg:p-gutter-xl flex flex-col gap-gutter-lg">
         <Stopwatch
-          onStart={handleStart}
-          onStop={handleStop}
+          seconds={elapsedSeconds}
+          running={running}
+          onToggle={running ? handleStop : handleStart}
           onReset={handleReset}
-          onTick={setElapsedSeconds}
         />
 
         <WorkoutFinishedBanner finished={saved} />

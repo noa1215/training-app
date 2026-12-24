@@ -12,6 +12,7 @@ import errorHandler from "./middlewares/errorHandler.js";
 import authRoutes from "./routes/authRoutes.js";
 import exerciseRoutes from "./routes/exerciseRoutes.js";
 import workoutLogRoutes from "./routes/workoutLogRoutes.js";
+import workoutRoutes from "./routes/workoutRoutes.js";
 import chatRoutes from "./routes/chatRoutes.js";
 import trainerRoutes from "./routes/trainerRoutes.js";
 import workoutRoutes from "./routes/workoutRoutes.js";
