@@ -1,5 +1,5 @@
 import { Link, NavLink } from "react-router-dom";
-import AIWorkoutLauncher from "/src/components/workouts/AIWorkoutLauncher.jsx";
+import AIWorkoutLauncher from "../components/workouts/AIWorkoutLauncher.jsx";
 
 import useLogout from "../hooks/useLogout";
 import useCurrentUser from "../hooks/useCurrentUser";
@@ -39,6 +39,7 @@ export default function Sidebar() {
         }
       }
     `}</style>
+
       <aside className="app-sidebar lg:w-64 shrink-0 bg-surface-container-low border-b lg:border-b-0 lg:border-l border-outline-variant p-gutter-md lg:p-gutter-lg flex flex-col justify-between gap-gutter-lg">
         <div className="flex flex-col gap-gutter-lg">
           {/* Logo */}
