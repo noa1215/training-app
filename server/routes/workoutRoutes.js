@@ -1,37 +1,26 @@
-// הקובץ מיועד לתאר את נתיבי יצירת האימונים, שליפתם ועדכונם.
-// בהמשך יוגדרו בו נתיבי API ויחוברו לפעולות המתאימות.
+// הקובץ מגדיר את נתיבי בונה האימונים.
+import express from 'express';
 
-import express from "express";
-import Workout from "../models/Workout.js";
+import {
+  createWorkout,
+  getMyWorkouts,
+  setCurrentWorkout
+} from '../controllers/workoutController.js';
+
+import { protect } from '../middlewares/authMiddleware.js';
 
 const router = express.Router();
 
-// POST /api/v1/workouts
-router.post("/", async (req, res) => {
-  try {
-    const { title, exercises } = req.body;
+// אכיפת אימות JWT לכל הנתיבים בקובץ זה
+router.use(protect);
 
-    // יצירת תוכנית אימון חדשה
-    const workout = new Workout({
-      userId: req.user._id,
-      createdBy: req.user._id,
-      title,
-      exercises
-    });
+// יצירת אימון חדש
+router.post('/', createWorkout);
 
-    await workout.save();
+// שליפת כל האימונים של המשתמש המחובר
+router.get('/my-workouts', getMyWorkouts);
 
-    res.status(201).json({
-      success: true,
-      message: "Workout created successfully",
-      data: workout
-    });
+// הגדרת אימון כאימון הנוכחי
+router.put('/:id/set-current', setCurrentWorkout);
 
-  } catch (error) {
-    res.status(400).json({
-      success: false,
-      message: "Failed to create workout",
-      error: error.message
-    });
-  }
-});
+export default router;

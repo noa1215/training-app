@@ -1,6 +1,6 @@
 // התפקיד שלו הוא לשלוף את כל התרגילים שקיימים בספרייה ולהחזיר אותם ל-Frontend,
 //  עם אפשרות לסנן לפי קטגוריה.
-import Workout from '../models/Workout';
+import Workout from '../models/Workout.js';
 
 // ==========================================
 // 1. POST /api/v1/workouts

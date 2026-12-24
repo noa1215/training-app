@@ -14,6 +14,8 @@ import exerciseRoutes from "./routes/exerciseRoutes.js";
 import workoutLogRoutes from "./routes/workoutLogRoutes.js";
 import chatRoutes from "./routes/chatRoutes.js";
 import trainerRoutes from "./routes/trainerRoutes.js";
+import workoutRoutes from "./routes/workoutRoutes.js";
+
 
 import { initSocket } from "./socket/socketHandler.js";
 
@@ -26,6 +28,7 @@ app.use(express.json());
 // Routes
 app.use("/api/v1/auth", authRoutes);
 app.use("/api/v1/exercises", exerciseRoutes);
+app.use("/api/v1/workouts", workoutRoutes);
 app.use("/api/v1/workout-logs", workoutLogRoutes);
 app.use("/api/v1/chat", chatRoutes);
 app.use("/api/v1/trainer", trainerRoutes);
