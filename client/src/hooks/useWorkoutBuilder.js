@@ -32,10 +32,11 @@ export default function useWorkoutBuilder() {
 
       const data = await response.json();
 
-      if (!response.ok) {
-        throw new Error(data.message || "Failed to fetch workouts");
-      }
-
+     if (!response.ok) {
+  throw new Error(
+    data.error || data.message || "Failed to fetch workouts"
+  );
+}
       setWorkouts(data.data || []);
 
     } catch (error) {
@@ -164,9 +165,11 @@ export default function useWorkoutBuilder() {
       const workoutTitle =
         typeof title === "string" ? title : builderTitle;
 
-      if (!workoutTitle.trim() || !selectedExercises.length) {
-        throw new Error("יש להזין שם אימון ולבחור תרגילים");
-      }
+   if (!response.ok) {
+  throw new Error(
+    data.error || data.message || "שמירת האימון נכשלה"
+  );
+}
 
       const payload = {
         title: workoutTitle.trim(),
