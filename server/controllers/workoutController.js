@@ -59,58 +59,83 @@ export const createWorkout = async (req, res) => {
 
 export const getMyWorkouts = async (req, res) => {
   try {
-    // שליפת כל האימונים של המשתמשת + populate לפרטי התרגיל בספרייה
-    const workouts = await Workout.find({ userId: req.user.id })
-      .populate('exercises.exerciseId', 'name category requiresWeight defaultSets defaultReps')
-      .sort({ isCurrent: -1, createdAt: -1 }); // אימון נוכחי יופיע ראשון
+    const workouts = await Workout.find({
+      userId: req.user._id
+    }).sort({ createdAt: -1 });
 
     res.status(200).json({
       success: true,
-      count: workouts.length,
       data: workouts
     });
+
   } catch (error) {
     res.status(500).json({
       success: false,
-      message: 'שגיאת שרת בעת שליפת האימונים',
+      message: 'Failed to fetch workouts',
       error: error.message
     });
   }
 };
 
-// ==========================================
-// 3. PUT /api/v1/workouts/:id/set-current
-// הגדרת אימון מסוים כאימון הנוכחי הפעיל
-// ==========================================
- export const setCurrentWorkout = async (req, res) => {
-  try {
-    const workoutId = req.params.id;
 
-    // מציאת האימון ואימות ששייך למתאמנת המחוברת
-    const workout = await Workout.findOne({ _id: workoutId, userId: req.user.id });
+export const setCurrentWorkout = async (req, res) => {
+  try {
+    const workout = await Workout.findOne({
+      _id: req.params.id,
+      userId: req.user._id
+    });
 
     if (!workout) {
       return res.status(404).json({
         success: false,
-        message: 'האימון לא נמצא או שאינך מורשת לעדכן אותו'
+        message: "Workout not found"
       });
     }
 
-    // הגדרה כאימון נוכחי
     workout.isCurrent = true;
 
-    // השמירה תפעיל את ה-pre-save hook שאיפס אוטומטית ל-false את שאר האימונים של אותה משתמשת!
     await workout.save();
 
     res.status(200).json({
       success: true,
-      message: 'האימון הוגדר כאימון הנוכחי בהצלחה',
+      message: "Workout set as current successfully",
       data: workout
     });
+
   } catch (error) {
     res.status(500).json({
       success: false,
-      message: 'שגיאת שרת בעת עדכון האימון הנוכחי',
+      message: error.message
+    });
+  }
+};
+
+
+export const deleteWorkout = async (req, res) => {
+  try {
+    // מחיקת אימון רק אם הוא שייך למשתמש המחובר
+    const workout = await Workout.findOneAndDelete({
+      _id: req.params.id,
+      userId: req.user._id
+    });
+
+    if (!workout) {
+      return res.status(404).json({
+        success: false,
+        message: "Workout not found"
+      });
+    }
+
+    res.status(200).json({
+      success: true,
+      message: "Workout deleted successfully",
+      data: workout
+    });
+
+  } catch (error) {
+    res.status(500).json({
+      success: false,
+      message: "Failed to delete workout",
       error: error.message
     });
   }

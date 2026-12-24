@@ -2,33 +2,56 @@
 // בהמשך יוגדרו בו קשרי המשתמשים והתרגילים וכללי תקינות לאימון.
 import mongoose from "mongoose";
 // 1. סכמת משנה (Subdocument) לתרגיל המוטמע בתוך אימון
+
 const workoutExerciseSubSchema = new mongoose.Schema({
-  exerciseId: {
-    type: mongoose.Schema.Types.ObjectId,
-    ref: 'Exercise',
+  // המזהה המקורי של התרגיל מ-GymFit API
+  externalId: {
+    type: String,
     required: [true, 'מזהה תרגיל הוא שדה חובה']
   },
+
+  // פרטי התרגיל
+  name: {
+    type: String,
+    required: [true, 'שם התרגיל הוא שדה חובה']
+  },
+
+  bodyPart: String,
+  equipment: String,
+  category: String,
+  difficulty: String,
+
+  primaryGroups: {
+    type: [String],
+    default: []
+  },
+
+  // נתוני האימון שהמשתמשת מגדירה
   targetSets: {
     type: Number,
     required: true,
     default: 3,
     min: [1, 'כמות הסטים חייבת להיות לפחות 1']
   },
+
   targetReps: {
     type: Number,
     required: true,
     default: 10,
     min: [1, 'כמות החזרות חייבת להיות לפחות 1']
   },
+
   targetWeight: {
     type: Number,
     default: 0,
     min: [0, 'משקל אינו יכול להיות שלילי']
   },
+
   orderIndex: {
     type: Number,
     required: true
   }
+
 }, { _id: true });
 
 // 2. הסכמה הראשית של תוכנית אימון (Workout)

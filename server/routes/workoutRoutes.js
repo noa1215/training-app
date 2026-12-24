@@ -4,7 +4,8 @@ import express from 'express';
 import {
   createWorkout,
   getMyWorkouts,
-  setCurrentWorkout
+  setCurrentWorkout,
+   deleteWorkout
 } from '../controllers/workoutController.js';
 
 import { protect } from '../middlewares/authMiddleware.js';
@@ -18,9 +19,11 @@ router.use(protect);
 router.post('/', createWorkout);
 
 // שליפת כל האימונים של המשתמש המחובר
+
 router.get('/my-workouts', getMyWorkouts);
 
 // הגדרת אימון כאימון הנוכחי
 router.put('/:id/set-current', setCurrentWorkout);
-
+// מחיקת תוכנית אימון
+router.delete('/:id', deleteWorkout);
 export default router;
