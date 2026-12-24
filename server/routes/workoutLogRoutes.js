@@ -1,5 +1,5 @@
 
-
+// הקובץ מגדיר את נתיבי יומן האימונים: שמירת אימון שהסתיים ושליפת ההיסטוריה.
 import express from "express";
 import { body } from "express-validator";
 
@@ -92,6 +92,5 @@ router.post(
 
 // שליפת היסטוריית האימונים של המשתמשת
 router.get("/", protect, getWorkoutLogs);
-
 
 export default router;

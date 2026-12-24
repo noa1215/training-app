@@ -15,6 +15,8 @@ import workoutLogRoutes from "./routes/workoutLogRoutes.js";
 import workoutRoutes from "./routes/workoutRoutes.js";
 import chatRoutes from "./routes/chatRoutes.js";
 import trainerRoutes from "./routes/trainerRoutes.js";
+import workoutRoutes from "./routes/workoutRoutes.js";
+
 
 import { initSocket } from "./socket/socketHandler.js";
 
