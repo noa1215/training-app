@@ -1,6 +1,7 @@
 // התפקיד שלו הוא לשלוף את כל התרגילים שקיימים בספרייה ולהחזיר אותם ל-Frontend,
 //  עם אפשרות לסנן לפי קטגוריה.
 import Workout from '../models/Workout.js';
+import Exercise from '../models/Exercise.js';
 
 // ==========================================
 // 1. POST /api/v1/workouts
@@ -18,12 +19,46 @@ export const createWorkout = async (req, res) => {
       });
     }
 
+    const mappedExercises = await Promise.all(
+      exercises.map(async (exercise, index) => {
+        const externalId = String(exercise.externalId || exercise.id || '').trim();
+
+        if (!externalId) {
+          throw new Error('חסר מזהה תרגיל');
+        }
+
+        const exerciseDocument = await Exercise.findOneAndUpdate(
+          { externalId },
+          {
+            $set: {
+              externalId,
+              name: exercise.name,
+              bodyPart: exercise.bodyPart,
+              equipment: exercise.equipment,
+              category: exercise.category,
+              difficulty: exercise.difficulty,
+              primaryGroups: exercise.primaryGroups || [],
+            },
+          },
+          { upsert: true, new: true, setDefaultsOnInsert: true }
+        );
+
+        return {
+          exerciseId: exerciseDocument._id,
+          targetSets: exercise.targetSets ?? 3,
+          targetReps: exercise.targetReps ?? 10,
+          targetWeight: exercise.targetWeight ?? 0,
+          orderIndex: exercise.orderIndex ?? index,
+        };
+      })
+    );
+
     // יצירת מופע האימון - userId נלקח באופן מאובטח מהטוקן המאומת (req.user.id)
     const workout = new Workout({
       userId: req.user.id,
       createdBy: req.user.id,
       title,
-      exercises,
+      exercises: mappedExercises,
       isCurrent: isCurrent || false
     });
 
@@ -77,8 +112,11 @@ export const getMyWorkouts = async (req, res) => {
   }
 };
 
-
-export const setCurrentWorkout = async (req, res) => {
+// ==========================================
+// 3. PUT /api/v1/workouts/:id/set-current
+// הגדרת אימון מסוים כאימון הנוכחי הפעיל
+// ==========================================
+ export const setCurrentWorkout = async (req, res) => {
   try {
     const workout = await Workout.findOne({
       _id: req.params.id,
