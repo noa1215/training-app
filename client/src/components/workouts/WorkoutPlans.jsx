@@ -4,24 +4,49 @@ import { useState } from "react";
 export default function WorkoutPlans({
   workouts = [],
   workoutsLoading = false,
-  onSetCurrent
+  onSetCurrent,
+  onDelete
 }) {
-  const [updatingId, setUpdatingId] = useState(null);
+  const [busyId, setBusyId] = useState(null);
   const [error, setError] = useState("");
 
   async function handleSetCurrent(workoutId) {
     try {
       setError("");
-      setUpdatingId(workoutId);
+      setBusyId(workoutId);
 
       await onSetCurrent(workoutId);
 
     } catch (err) {
       setError("לא הצלחנו להגדיר את האימון כנוכחי.");
-      console.error("Failed to set current workout:", err);
+      console.error(err);
 
     } finally {
-      setUpdatingId(null);
+      setBusyId(null);
+    }
+  }
+
+  async function handleDelete(workout) {
+    const message = workout.isCurrent
+      ? `האימון "${workout.title}" הוא האימון הנוכחי. מחיקתו תסיר אותו גם מה-Dashboard. להמשיך?`
+      : `האם למחוק את האימון "${workout.title}"?`;
+
+    if (!window.confirm(message)) {
+      return;
+    }
+
+    try {
+      setError("");
+      setBusyId(workout._id);
+
+      await onDelete(workout._id);
+
+    } catch (err) {
+      setError("מחיקת האימון נכשלה.");
+      console.error(err);
+
+    } finally {
+      setBusyId(null);
     }
   }
 
@@ -42,7 +67,7 @@ export default function WorkoutPlans({
       )}
 
       {error && (
-        <p role="alert" className="text-error">
+        <p role="alert" className="text-error md:col-span-3">
           {error}
         </p>
       )}
@@ -82,26 +107,41 @@ export default function WorkoutPlans({
               .join(", ")}
           </div>
 
-          <footer className="flex items-center pt-gutter-sm border-t border-outline-variant">
+          <footer className="flex flex-col gap-2 pt-gutter-sm border-t border-outline-variant">
 
             {!workout.isCurrent && (
               <button
                 type="button"
-                disabled={updatingId !== null}
+                disabled={busyId !== null}
                 onClick={() => handleSetCurrent(workout._id)}
                 className="w-full inline-flex items-center justify-center px-gutter-md py-2 rounded bg-surface-container-high border border-outline-variant text-on-surface font-label text-label-lg hover:border-primary transition-colors disabled:opacity-50"
               >
-                {updatingId === workout._id
+                {busyId === workout._id
                   ? "מעדכן..."
                   : "הגדר כאימון נוכחי"}
               </button>
             )}
 
             {workout.isCurrent && (
-              <span className="text-label-sm text-primary">
+              <p className="text-label-sm text-primary text-center">
                 תוכנית האימון הנוכחית שלך
-              </span>
+              </p>
             )}
+
+            <button
+              type="button"
+              disabled={busyId !== null}
+              onClick={() => handleDelete(workout)}
+              className="w-full inline-flex items-center justify-center gap-2 px-gutter-md py-2 rounded border border-error text-error font-label text-label-lg hover:bg-error-container transition-colors disabled:opacity-50"
+            >
+              <span className="material-symbols-outlined text-title-md">
+                delete
+              </span>
+
+              {busyId === workout._id
+                ? "מוחק..."
+                : "מחק אימון"}
+            </button>
 
           </footer>
 

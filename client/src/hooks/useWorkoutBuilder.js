@@ -1,6 +1,5 @@
 
 import { useState, useEffect, useCallback } from "react";
-
 export default function useWorkoutBuilder() {
   const [category, setCategory] = useState("all");
   const [limitAlert, setLimitAlert] = useState(false);
@@ -33,10 +32,11 @@ export default function useWorkoutBuilder() {
 
       const data = await response.json();
 
-      if (!response.ok) {
-        throw new Error(data.message || "Failed to fetch workouts");
-      }
-
+     if (!response.ok) {
+  throw new Error(
+    data.error || data.message || "Failed to fetch workouts"
+  );
+}
       setWorkouts(data.data || []);
 
     } catch (error) {
@@ -52,51 +52,30 @@ export default function useWorkoutBuilder() {
 
   // הוספת תרגיל ידנית
   function addExercise(name, cat, exercise) {
-    if (selectedExercises.length >= 8) {
-      setLimitAlert(true);
-      return;
-    }
-
-    const externalId = exercise?.externalId || exercise?.id;
-
-    if (!externalId) return;
-
-    if (
-      selectedExercises.some(
-        ex => (ex.externalId || ex.id) === externalId
-      )
-    ) {
-      return;
-    }
-
-    setLimitAlert(false);
-    setSaved(false);
-    setSaveError("");
-
-    setSelectedExercises(previous => {
-      if (
-        previous.length >= 8 ||
-        previous.some(ex => (ex.externalId || ex.id) === externalId)
-      ) {
-        return previous;
-      }
-
-      return [
-        ...previous,
-        {
-          ...exercise,
-          id: externalId,
-          externalId,
-          name,
-          cat,
-          targetSets: exercise.targetSets ?? 3,
-          targetReps: exercise.targetReps ?? 10,
-          targetWeight: exercise.targetWeight ?? 0,
-          orderIndex: previous.length
-        }
-      ];
-    });
+  if (selectedExercises.length >= 8) {
+    setLimitAlert(true);
+    return;
   }
+
+  if (selectedExercises.some((ex) => ex.id === exercise.id)) {
+    return;
+  }
+
+  setLimitAlert(false);
+  setSaved(false);
+
+  setSelectedExercises((previous) => [
+    ...previous,
+    {
+      ...exercise,
+      name,
+      cat,
+      targetSets: exercise.targetSets ?? 3,
+      targetReps: exercise.targetReps ?? 10,
+      targetWeight: exercise.targetWeight ?? 0
+    }
+  ]);
+}
 
   // טעינת אימון שהתקבל מה-AI
   const applyGeneratedWorkout = useCallback((workout) => {
@@ -177,72 +156,88 @@ export default function useWorkoutBuilder() {
   }
 
   // שמירה אמיתית ב-MongoDB
-  async function saveWorkout(title = builderTitle) {
-    try {
-      setSaveError("");
+  
+// שמירה אמיתית ב-MongoDB
+async function saveWorkout(title = builderTitle) {
+  try {
+    setSaveError("");
 
-      const token = localStorage.getItem("token");
+    const token = localStorage.getItem("token");
 
-      const workoutTitle =
-        typeof title === "string" ? title : builderTitle;
+    const workoutTitle =
+      typeof title === "string" ? title.trim() : builderTitle.trim();
 
-      if (!workoutTitle.trim() || !selectedExercises.length) {
-        throw new Error("יש להזין שם אימון ולבחור תרגילים");
+    // הכנת נתוני האימון
+    const payload = {
+      title: workoutTitle,
+
+      exercises: selectedExercises.map((exercise, index) => ({
+        externalId: String(exercise.externalId ?? exercise.id),
+        name: exercise.name,
+        bodyPart: exercise.bodyPart,
+        equipment: exercise.equipment,
+        category: exercise.category,
+        difficulty: exercise.difficulty,
+        primaryGroups: exercise.primaryGroups || [],
+
+        targetSets: Number(exercise.targetSets ?? 3),
+        targetReps: Number(exercise.targetReps ?? 10),
+        targetWeight: Number(exercise.targetWeight ?? 0),
+
+        orderIndex: index
+      })),
+
+      isCurrent: false
+    };
+
+    // שליחת הבקשה לשרת
+    const response = await fetch(
+      "http://localhost:3000/api/v1/workouts",
+      {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${token}`
+        },
+        body: JSON.stringify(payload)
       }
+    );
 
-      const payload = {
-        title: workoutTitle.trim(),
+    // קבלת התשובה מהשרת
+    const data = await response.json().catch(() => null);
 
-        exercises: selectedExercises.map((exercise, index) => ({
-          externalId: exercise.externalId || exercise.id,
-          name: exercise.name,
-          bodyPart: exercise.bodyPart,
-          equipment: exercise.equipment,
-          category: exercise.category,
-          difficulty: exercise.difficulty,
-          primaryGroups: exercise.primaryGroups || [],
-
-          targetSets: exercise.targetSets ?? 3,
-          targetReps: exercise.targetReps ?? 10,
-          targetWeight: exercise.targetWeight ?? 0,
-
-          orderIndex: index
-        })),
-
-        isCurrent: false
-      };
-
-      const response = await fetch(
-        "http://localhost:3000/api/v1/workouts",
-        {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-            Authorization: `Bearer ${token}`
-          },
-          body: JSON.stringify(payload)
-        }
+    // בדיקת הצלחת השמירה
+    if (!response.ok) {
+      throw new Error(
+        data?.error ||
+        data?.message ||
+        "שמירת האימון נכשלה"
       );
-
-      const data = await response.json();
-
-      if (!response.ok) {
-        throw new Error(data.message || "שמירת האימון נכשלה");
-      }
-
-      setSaved(true);
-
-      await getMyWorkouts();
-
-      return data;
-
-    } catch (error) {
-      setSaveError(error.message);
-      setSaved(false);
-      console.error("Save workout error:", error);
-      throw error;
     }
+
+    // הצגת הודעת הצלחה
+    setSaved(true);
+
+    // איפוס בונה האימון
+    setSelectedExercises([]);
+    setBuilderTitle("");
+    setLimitAlert(false);
+
+    // רענון רשימת האימונים השמורים
+    await getMyWorkouts();
+
+    return data;
+
+  } catch (error) {
+    setSaveError(error.message);
+    setSaved(false);
+
+    console.error("Save workout error:", error);
+
+    throw error;
   }
+}
+
 
   async function setCurrentWorkout(workoutId) {
   try {
@@ -275,6 +270,94 @@ export default function useWorkoutBuilder() {
   }
 }
 
+
+async function deleteWorkout(workoutId) {
+  try {
+    const token = localStorage.getItem("token");
+
+    const response = await fetch(
+      `http://localhost:3000/api/v1/workouts/${workoutId}`,
+      {
+        method: "DELETE",
+        headers: {
+          Authorization: `Bearer ${token}`
+        }
+      }
+    );
+
+    const data = await response.json();
+
+    if (!response.ok) {
+      throw new Error(data.message || "מחיקת האימון נכשלה");
+    }
+
+    // רענון רשימת האימונים לאחר המחיקה
+    await getMyWorkouts();
+
+    return data;
+
+  } catch (error) {
+    console.error("Delete workout error:", error);
+    throw error;
+  }
+}
+
+// טעינת אימון שהתקבל ממחולל ה-AI לתוך בונה האימונים
+const loadGeneratedWorkout = useCallback((generatedWorkout) => {
+
+  if (!generatedWorkout || !Array.isArray(generatedWorkout.exercises)) {
+    return;
+  }
+
+  if (generatedWorkout.exercises.length > 8) {
+    setSaveError("לא ניתן להוסיף יותר מ-8 תרגילים לאימון.");
+    return;
+  }
+
+  const exercises = generatedWorkout.exercises.map((exercise) => ({
+    ...exercise,
+
+    // התאמת המזהה למבנה שבו משתמש בונה האימונים
+    id: String(exercise.externalId ?? exercise.id),
+    externalId: String(exercise.externalId ?? exercise.id),
+
+    name: exercise.name,
+    cat: exercise.category || exercise.bodyPart || "",
+
+    // שמירת נתוני האימון שה-AI המליץ עליהם
+    targetSets: exercise.targetSets ?? 3,
+    targetReps: exercise.targetReps ?? 10,
+    targetWeight: exercise.targetWeight ?? 0,
+
+    primaryGroups: exercise.primaryGroups || []
+  }));
+
+  // העברת שם האימון והתרגילים לבונה
+  setBuilderTitle(generatedWorkout.title || "אימון מומלץ");
+  setSelectedExercises(exercises);
+
+  // איפוס הודעות ומצבים קודמים
+  setLimitAlert(false);
+  setSaved(false);
+  setSaveError("");
+
+}, []);
+// עדכון מספר סטים, חזרות או משקל בתרגיל מסוים
+function updateExercise(index, field, value) {
+  setSelectedExercises((previous) =>
+    previous.map((exercise, i) =>
+      i === index
+        ? {
+            ...exercise,
+            [field]: value === "" ? "" : Number(value)
+          }
+        : exercise
+    )
+  );
+
+  setSaved(false);
+}
+
   return {
     category,
     setCategory,
@@ -288,12 +371,13 @@ export default function useWorkoutBuilder() {
     removeExercise,
     saveWorkout,
     setCurrentWorkout,
-
+    loadGeneratedWorkout,
     // חיבור ל-AI
     applyGeneratedWorkout,
     updateExercise,
     workoutMeta,
-
+    deleteWorkout,
+    updateExercise,
     // תאימות לקומפוננטה שהכנו
     workoutTitle: builderTitle,
     setWorkoutTitle: setBuilderTitle,

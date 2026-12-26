@@ -1,3 +1,4 @@
+
 // הקובץ מגדיר את נתיבי בונה האימונים.
 import express from 'express';
 
@@ -5,7 +6,8 @@ import {
   createWorkout,
   getMyWorkouts,
   getWorkoutById,
-  setCurrentWorkout
+  setCurrentWorkout,
+  deleteWorkout
 } from '../controllers/workoutController.js';
 
 import { protect } from '../middlewares/authMiddleware.js';
@@ -26,5 +28,8 @@ router.get('/:id', getWorkoutById);
 
 // הגדרת אימון כאימון הנוכחי
 router.put('/:id/set-current', setCurrentWorkout);
+
+// מחיקת תוכנית אימון
+router.delete('/:id', deleteWorkout);
 
 export default router;

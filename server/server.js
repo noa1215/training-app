@@ -32,6 +32,7 @@ app.use("/api/v1/workouts", workoutRoutes);
 app.use("/api/v1/workout-logs", workoutLogRoutes);
 app.use("/api/v1/chat", chatRoutes);
 app.use("/api/v1/trainer", trainerRoutes);
+app.use('/api/v1/workouts', workoutRoutes);
 
 // בדיקת תקינות השרת
 app.get("/", (req, res) => {

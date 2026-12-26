@@ -1098,3 +1098,4 @@ body:has(.gymfit-app) { margin: 0; display: block; min-width: 0; }
 .gymfit-app input, .gymfit-app button { font-family: inherit; }
 .gymfit-app .font-mono { font-family: "Source Code Pro", monospace; }
 .gymfit-app .font-label { font-family: "Heebo", sans-serif; }
+

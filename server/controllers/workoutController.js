@@ -1,191 +1,274 @@
-// התפקיד שלו הוא לשלוף את כל התרגילים שקיימים בספרייה ולהחזיר אותם ל-Frontend,
-//  עם אפשרות לסנן לפי קטגוריה.
+
+// Controller לניהול תוכניות האימון של המשתמשת.
+
 import Workout from '../models/Workout.js';
-import Exercise from '../models/Exercise.js';
+
+// קבלת מזהה המשתמש המחובר
+const getUserId = (req) => req.user?._id || req.user?.id;
+
 
 // ==========================================
 // 1. POST /api/v1/workouts
-// יצירת אימון חדש עבור המתאמנת
+// יצירת אימון חדש
 // ==========================================
+
 export const createWorkout = async (req, res) => {
   try {
+    const userId = getUserId(req);
     const { title, exercises, isCurrent } = req.body;
 
-    // אימות בסיסי של תקינות הקלט
-    if (!title || !exercises || !Array.isArray(exercises)) {
-      return res.status(400).json({
+    if (!userId) {
+      return res.status(401).json({
         success: false,
-        message: 'חובה לספק שם אימון ומערך תרגילים תקין'
+        message: 'המשתמש אינו מחובר'
       });
     }
 
-    const mappedExercises = await Promise.all(
-      exercises.map(async (exercise, index) => {
-        const externalId = String(exercise.externalId || exercise.id || '').trim();
+    if (!Array.isArray(exercises) || exercises.length === 0) {
+      return res.status(400).json({
+        success: false,
+        message: 'חובה לספק לפחות תרגיל אחד'
+      });
+    }
 
-        if (!externalId) {
-          throw new Error('חסר מזהה תרגיל');
-        }
+    if (exercises.length > 8) {
+      return res.status(400).json({
+        success: false,
+        message: 'אימון אינו יכול להכיל יותר מ-8 תרגילים'
+      });
+    }
 
-        const exerciseDocument = await Exercise.findOneAndUpdate(
-          { externalId },
-          {
-            $set: {
-              externalId,
-              name: exercise.name,
-              bodyPart: exercise.bodyPart,
-              equipment: exercise.equipment,
-              category: exercise.category,
-              difficulty: exercise.difficulty,
-              primaryGroups: exercise.primaryGroups || [],
-            },
-          },
-          { upsert: true, new: true, setDefaultsOnInsert: true }
-        );
+    // יצירת שם אוטומטי אם לא הוזן שם
+    let finalTitle = typeof title === 'string' ? title.trim() : '';
 
-        return {
-          exerciseId: exerciseDocument._id,
-          targetSets: exercise.targetSets ?? 3,
-          targetReps: exercise.targetReps ?? 10,
-          targetWeight: exercise.targetWeight ?? 0,
-          orderIndex: exercise.orderIndex ?? index,
-        };
-      })
+    if (!finalTitle) {
+      const existingTitles = await Workout.distinct('title', { userId });
+
+      const numbers = existingTitles
+        .map(name => name.match(/^אימון\s+(\d+)$/))
+        .filter(Boolean)
+        .map(match => Number(match[1]));
+
+      let nextNumber = Math.max(0, ...numbers) + 1;
+
+      while (existingTitles.includes(`אימון ${nextNumber}`)) {
+        nextNumber++;
+      }
+
+      finalTitle = `אימון ${nextNumber}`;
+    }
+
+    // שמירת פרטי התרגילים בתוך האימון
+    const mappedExercises = exercises.map((exercise, index) => ({
+      externalId: String(
+        exercise.externalId ?? exercise.id ?? ''
+      ).trim(),
+
+      name: String(exercise.name ?? '').trim(),
+
+      bodyPart: exercise.bodyPart,
+      equipment: exercise.equipment,
+      category: exercise.category,
+      difficulty: exercise.difficulty,
+
+      primaryGroups: Array.isArray(exercise.primaryGroups)
+        ? exercise.primaryGroups
+        : [],
+
+      targetSets: Number(exercise.targetSets ?? 3),
+      targetReps: Number(exercise.targetReps ?? 10),
+      targetWeight: Number(exercise.targetWeight ?? 0),
+
+      orderIndex: index
+    }));
+
+    // בדיקת מזהים ושמות
+    const invalidExercise = mappedExercises.some(
+      exercise => !exercise.externalId || !exercise.name
     );
 
-    // יצירת מופע האימון - userId נלקח באופן מאובטח מהטוקן המאומת (req.user.id)
+    if (invalidExercise) {
+      return res.status(400).json({
+        success: false,
+        message: 'חסר מזהה או שם של אחד התרגילים'
+      });
+    }
+
     const workout = new Workout({
-      userId: req.user.id,
-      createdBy: req.user.id,
-      title,
+      userId,
+      createdBy: userId,
+      title: finalTitle,
       exercises: mappedExercises,
-      isCurrent: isCurrent || false
+      isCurrent: Boolean(isCurrent)
     });
 
-    // הפעולה save מפעילה אוטומטית את אכיפת 8 התרגילים ואת ה-pre-save hook ב-Mongoose
     await workout.save();
 
-    res.status(201).json({
+    return res.status(201).json({
       success: true,
       message: 'האימון נוצר בהצלחה',
       data: workout
     });
-  } catch (error) {
-    // טיפול בשגיאת ולידציה של Mongoose (למשל: ניסיון הזנת יותר מ-8 תרגילים)
-    if (error.name === 'ValidationError') {
-      return res.status(400).json({
-        success: false,
-        message: error.message
-      });
-    }
 
-    res.status(500).json({
+  } catch (error) {
+    console.error('Create workout error:', error);
+
+    return res.status(
+      error.name === 'ValidationError' ? 400 : 500
+    ).json({
       success: false,
-      message: 'שגיאת שרת בעת יצירת האימון',
+      message: 'שגיאה בעת יצירת האימון',
       error: error.message
     });
   }
 };
 
+
 // ==========================================
 // 2. GET /api/v1/workouts/my-workouts
-// שליפת כל האימונים של המתאמנת המחוברת
+// שליפת כל האימונים של המשתמש המחובר
 // ==========================================
 
 export const getMyWorkouts = async (req, res) => {
   try {
-    // שליפת כל האימונים של המשתמשת + populate לפרטי התרגיל בספרייה
-    const workouts = await Workout.find({ userId: req.user.id })
-      .populate('exercises.exerciseId', 'name category requiresWeight defaultSets defaultReps')
-      .sort({ isCurrent: -1, createdAt: -1 }); // אימון נוכחי יופיע ראשון
+    const userId = getUserId(req);
 
-    res.status(200).json({
+    const workouts = await Workout.find({
+      userId
+    }).sort({ createdAt: -1 });
+
+    return res.status(200).json({
       success: true,
-      count: workouts.length,
       data: workouts
     });
+
   } catch (error) {
-    res.status(500).json({
+    console.error('Get workouts error:', error);
+
+    return res.status(500).json({
       success: false,
-      message: 'שגיאת שרת בעת שליפת האימונים',
+      message: 'Failed to fetch workouts',
       error: error.message
     });
   }
 };
 
+
 // ==========================================
 // 3. GET /api/v1/workouts/:id
-// שליפת אימון לפי מזהה למתאמנת המחוברת
+// שליפת אימון לפי מזהה
 // ==========================================
+
 export const getWorkoutById = async (req, res) => {
   try {
+    const userId = getUserId(req);
+
     const workout = await Workout.findOne({
       _id: req.params.id,
-      userId: req.user.id,
-    }).populate(
-      'exercises.exerciseId',
-      'name bodyPart equipment category difficulty primaryGroups'
-    );
+      userId
+    });
 
     if (!workout) {
       return res.status(404).json({
         success: false,
-        message: 'האימון לא נמצא או שאינך מורשית לצפות בו',
+        message: 'האימון לא נמצא או שאינך מורשית לצפות בו'
       });
     }
 
     return res.status(200).json({
       success: true,
-      data: workout,
+      data: workout
     });
-  } catch (error) {
-    if (error.name === 'CastError') {
-      return res.status(400).json({
-        success: false,
-        message: 'מזהה האימון אינו תקין',
-      });
-    }
 
-    return res.status(500).json({
+  } catch (error) {
+    console.error('Get workout error:', error);
+
+    return res.status(
+      error.name === 'CastError' ? 400 : 500
+    ).json({
       success: false,
-      message: 'שגיאת שרת בעת שליפת האימון',
+      message: 'שגיאה בעת שליפת האימון',
+      error: error.message
     });
   }
 };
 
+
 // ==========================================
 // 4. PUT /api/v1/workouts/:id/set-current
-// הגדרת אימון מסוים כאימון הנוכחי הפעיל
+// הגדרת אימון כאימון הנוכחי
 // ==========================================
- export const setCurrentWorkout = async (req, res) => {
-  try {
-    const workoutId = req.params.id;
 
-    // מציאת האימון ואימות ששייך למתאמנת המחוברת
-    const workout = await Workout.findOne({ _id: workoutId, userId: req.user.id });
+export const setCurrentWorkout = async (req, res) => {
+  try {
+    const userId = getUserId(req);
+
+    const workout = await Workout.findOne({
+      _id: req.params.id,
+      userId
+    });
 
     if (!workout) {
       return res.status(404).json({
         success: false,
-        message: 'האימון לא נמצא או שאינך מורשת לעדכן אותו'
+        message: 'Workout not found'
       });
     }
 
-    // הגדרה כאימון נוכחי
     workout.isCurrent = true;
 
-    // השמירה תפעיל את ה-pre-save hook שאיפס אוטומטית ל-false את שאר האימונים של אותה משתמשת!
     await workout.save();
 
-    res.status(200).json({
+    return res.status(200).json({
       success: true,
-      message: 'האימון הוגדר כאימון הנוכחי בהצלחה',
+      message: 'Workout set as current successfully',
       data: workout
     });
+
   } catch (error) {
-    res.status(500).json({
+    console.error('Set current workout error:', error);
+
+    return res.status(500).json({
       success: false,
-      message: 'שגיאת שרת בעת עדכון האימון הנוכחי',
+      message: error.message
+    });
+  }
+};
+
+
+// ==========================================
+// 5. DELETE /api/v1/workouts/:id
+// מחיקת אימון
+// ==========================================
+
+export const deleteWorkout = async (req, res) => {
+  try {
+    const userId = getUserId(req);
+
+    const workout = await Workout.findOneAndDelete({
+      _id: req.params.id,
+      userId
+    });
+
+    if (!workout) {
+      return res.status(404).json({
+        success: false,
+        message: 'Workout not found'
+      });
+    }
+
+    return res.status(200).json({
+      success: true,
+      message: 'Workout deleted successfully',
+      data: workout
+    });
+
+  } catch (error) {
+    console.error('Delete workout error:', error);
+
+    return res.status(500).json({
+      success: false,
+      message: 'Failed to delete workout',
       error: error.message
     });
   }
