@@ -1,7 +1,6 @@
 import { useState, useRef, useEffect } from "react";
 
-const API_URL = "http://localhost:3000/api/v1/exercises";
-
+const API_URL = `${import.meta.env.VITE_API_URL}/exercises`;
 const bodyParts = [
   { value: "Legs", label: "רגליים וישבן" },
   { value: "Back", label: "גב" },

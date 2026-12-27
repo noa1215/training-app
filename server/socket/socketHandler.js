@@ -10,9 +10,9 @@ import ChatMessage from "../models/ChatMessage.js";
 const getRoomName = (idA, idB) =>
   `chat:${[String(idA), String(idB)].sort().join(":")}`;
 
-export const initSocket = (httpServer) => {
+export const initSocket = (httpServer, allowedOrigins = ["http://localhost:5173"]) => {
   const io = new Server(httpServer, {
-    cors: { origin: "http://localhost:5173" },
+    cors: { origin: allowedOrigins },
   });
 
   // אימות טוקן בחיבור

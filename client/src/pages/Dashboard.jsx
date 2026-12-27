@@ -61,7 +61,7 @@ export default function Dashboard() {
         const token = localStorage.getItem("token");
 
         const response = await fetch(
-          "http://localhost:3000/api/v1/workouts/my-workouts",
+          "http:///api/v1/workouts/my-workouts",
           {
             headers: {
               Authorization: `Bearer ${token}`,
@@ -97,7 +97,7 @@ export default function Dashboard() {
         const token = localStorage.getItem("token");
 
         const response = await fetch(
-          "http://localhost:3000/api/v1/workout-logs",
+          "http:///api/v1/workout-logs",
           {
             headers: {
               Authorization: `Bearer ${token}`,
