@@ -8,6 +8,11 @@ import ActiveWorkoutHeader from "../components/activeWorkout/ActiveWorkoutHeader
 import WorkoutFinishedBanner from "../components/activeWorkout/WorkoutFinishedBanner";
 import ChestPressExercise from "../components/activeWorkout/ChestPressExercise";
 
+const getWorkoutExerciseId = (exercise) => {
+  const id = exercise?._id ?? exercise?.exerciseId;
+  return typeof id === "object" ? id?._id : id;
+};
+
 export default function ActiveWorkout() {
   const { workoutId } = useParams();
 
@@ -49,10 +54,7 @@ export default function ActiveWorkout() {
         orderedExercises.forEach((exercise) => {
           for (let i = 1; i <= exercise.targetSets; i++) {
             initialSets.push({
-              exerciseId:
-                typeof exercise.exerciseId === "object"
-                  ? exercise.exerciseId._id
-                  : exercise.exerciseId,
+              exerciseId: getWorkoutExerciseId(exercise),
               exerciseName:
                 exercise.exerciseId?.name || exercise.name || "תרגיל",
               muscleGroup: exercise.muscleGroup || "",
