@@ -2,8 +2,7 @@ import React, { createContext, useContext, useState, useCallback } from 'react';
 import axios from 'axios';
 
 // כתובת הבסיס של ה-API בשרת
-const API_URL = 'http://localhost:3000/api/v1';
-
+const API_URL = import.meta.env.VITE_API_URL;
 // יצירת ה-Context
 const WorkoutContext = createContext();
 
