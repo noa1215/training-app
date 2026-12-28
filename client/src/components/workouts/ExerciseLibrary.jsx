@@ -23,7 +23,7 @@ export default function ExerciseLibrary({ category, setCategory, addExercise }) 
       setError("");
 
       try {
-        const url = new URL("http://localhost:3000/api/v1/exercises");
+        const url = new URL(`${import.meta.env.VITE_API_URL}/exercises`);;
         url.searchParams.set("limit", "20");
 
         const bodyPart = categories.find((item) => item.value === category)?.bodyPart;

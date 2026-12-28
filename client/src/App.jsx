@@ -33,7 +33,7 @@ function App() {
 
           <Route path="/dashboard" element={<Dashboard />} />
           <Route path="/workouts" element={<Workouts />} />
-          <Route path="/active-workout" element={<ActiveWorkout />} />
+          <Route path="/active-workout/:workoutId" element={<ActiveWorkout />} />
           <Route path="/chat" element={<Chat />} />
 
             {/* Trainer Only */}

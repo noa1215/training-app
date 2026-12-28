@@ -9,7 +9,10 @@ export default function Chat() {
 
   return (
     <AppLayout>
-      <main className="flex-1 flex flex-col max-w-4xl w-full mx-auto p-gutter-md lg:p-gutter-xl gap-gutter-md">
+      <main
+        className="flex-1 w-full max-w-4xl mx-auto p-gutter-md lg:p-gutter-xl flex flex-col gap-gutter-md"
+        style={{ minWidth: 0 }}
+      >
         <ChatHeader
           contact={chat.contact}
           contacts={chat.contacts}
@@ -19,25 +22,25 @@ export default function Chat() {
 
         {chat.loading && <p className="text-center text-on-surface-variant">טוענת שיחות...</p>}
         {chat.error && <p className="text-center text-error" role="alert">{chat.error}</p>}
-        {!chat.loading && !chat.contact && !chat.error && (
-          <p className="text-center text-on-surface-variant">עדיין אין משתמשות להתכתב איתן.</p>
-        )}
 
-        <MessageList
-          messages={chat.messages}
-          myId={chat.myId}
-          contact={chat.contact}
-          notifications={chat.notifications}
-          dismissNotification={chat.dismissNotification}
-        />
-        <MessageComposer
-          draft={chat.draft}
-          setDraft={chat.setDraft}
-          sendChatMessage={chat.sendChatMessage}
-          contact={chat.contact}
-          sending={chat.sending}
-          connected={chat.connected}
-        />
+        {/* הגובה קבוע, וההודעות גוללות בתוכו ולא בעמוד */}
+        <div style={{ display: "flex", flexDirection: "column", gap: 12, height: "58vh", minHeight: 360 }}>
+          <MessageList
+            messages={chat.messages}
+            myId={chat.myId}
+            contact={chat.contact}
+            notifications={chat.notifications}
+            dismissNotification={chat.dismissNotification}
+          />
+          <MessageComposer
+            draft={chat.draft}
+            setDraft={chat.setDraft}
+            sendChatMessage={chat.sendChatMessage}
+            contact={chat.contact}
+            sending={chat.sending}
+            connected={chat.connected}
+          />
+        </div>
       </main>
     </AppLayout>
   );

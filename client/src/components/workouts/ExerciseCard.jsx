@@ -1,6 +1,8 @@
 
 
 export default function ExerciseCard({ exercise, addExercise }) {
+ const API_URL = import.meta.env.VITE_API_URL;
+
   return (
     <div
       className="ex-item bg-surface-container-low border border-outline-variant rounded p-3 flex items-center justify-between gap-3"
@@ -8,7 +10,7 @@ export default function ExerciseCard({ exercise, addExercise }) {
     >
       <div className="flex items-center gap-3">
         <img
-    src={`http://localhost:3000/api/v1/exercises/${exercise.id}/heatmap`}
+    src={`$API_URL}exercises/${exercise.id}/heatmap`}
     alt={exercise.name}
     loading="lazy"
     className="w-20 h-24 object-contain shrink-0"

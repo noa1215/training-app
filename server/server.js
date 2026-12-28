@@ -1,4 +1,3 @@
-
 // הקובץ מיועד להיות נקודת הכניסה הראשית של שרת Node.js ו־Express.
 
 import "dotenv/config";
@@ -12,6 +11,7 @@ import errorHandler from "./middlewares/errorHandler.js";
 import authRoutes from "./routes/authRoutes.js";
 import exerciseRoutes from "./routes/exerciseRoutes.js";
 import workoutLogRoutes from "./routes/workoutLogRoutes.js";
+import workoutRoutes from "./routes/workoutRoutes.js";
 import chatRoutes from "./routes/chatRoutes.js";
 import trainerRoutes from "./routes/trainerRoutes.js";
 
@@ -19,13 +19,20 @@ import { initSocket } from "./socket/socketHandler.js";
 
 const app = express();
 
+// כתובות הלקוח המורשות: מתוך CLIENT_URL (מופרדות בפסיק), בלי סלאש בסוף
+const allowedOrigins = (process.env.CLIENT_URL || "http://localhost:5173")
+  .split(",")
+  .map((origin) => origin.trim().replace(/\/+$/, ""))
+  .filter(Boolean);
+
 // Middleware
-app.use(cors({ origin: "http://localhost:5173" }));
+app.use(cors({ origin: allowedOrigins }));
 app.use(express.json());
 
 // Routes
 app.use("/api/v1/auth", authRoutes);
 app.use("/api/v1/exercises", exerciseRoutes);
+app.use("/api/v1/workouts", workoutRoutes);
 app.use("/api/v1/workout-logs", workoutLogRoutes);
 app.use("/api/v1/chat", chatRoutes);
 app.use("/api/v1/trainer", trainerRoutes);
@@ -49,8 +56,8 @@ app.use(errorHandler);
 // יצירת שרת HTTP עבור Express ו-Socket.IO
 const server = http.createServer(app);
 
-// אתחול Socket.IO
-initSocket(server);
+// אתחול Socket.IO (מקבל את אותן כתובות מורשות)
+initSocket(server, allowedOrigins);
 
 // הפעלת השרת
 const startServer = async () => {
@@ -61,6 +68,7 @@ const startServer = async () => {
 
     server.listen(PORT, () => {
       console.log(`Server is running on port ${PORT}`);
+      console.log(`Allowed origins: ${allowedOrigins.join(", ")}`);
     });
   } catch (error) {
     console.error("Failed to start server:", error);

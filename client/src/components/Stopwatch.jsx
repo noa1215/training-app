@@ -1,70 +1,64 @@
-import { useState, useEffect } from "react";
-
-function Stopwatch({ onStart, onStop, onReset, onTick }) {
-  const [seconds, setSeconds] = useState(0);
-  const [isRunning, setIsRunning] = useState(false);
-
-  // הפעלת שעון העצר בזמן שהמדידה פעילה
-  useEffect(() => {
-    if (!isRunning) {
-      return;
-    }
-
-    const interval = setInterval(() => {
-      setSeconds((prevSeconds) => prevSeconds + 1);
-    }, 1000);
-
-    return () => clearInterval(interval);
-  }, [isRunning]);
-
-  // עדכון הרכיב ההורה בכל שינוי בזמן (אופציונלי)
-  useEffect(() => {
-    onTick?.(seconds);
-  }, [seconds]);
-
-  // המרת השניות לפורמט דקות:שניות
+function Stopwatch({ seconds = 0, running = false, onToggle, onReset }) {
   const minutes = Math.floor(seconds / 60);
   const remainingSeconds = seconds % 60;
-
   const formatTime = (value) => String(value).padStart(2, "0");
 
-  // התחלת המדידה
-  const handleStart = () => {
-    setIsRunning(true);
-    onStart?.();
-  };
-
-  // עצירת המדידה
-  const handleStop = () => {
-    setIsRunning(false);
-    onStop?.();
-  };
-
-  // איפוס המדידה
-  const handleReset = () => {
-    setIsRunning(false);
-    setSeconds(0);
-    onReset?.();
-  };
+  const actionLabel = running
+    ? "עצירה"
+    : seconds === 0
+      ? "התחלה"
+      : "המשך";
 
   return (
-    <div className="stopwatch">
-      <h2>משך האימון</h2>
+    <section
+      className="stopwatch bg-surface-container border border-outline-variant rounded-md px-gutter-md py-gutter-md flex flex-col sm:flex-row sm:items-center justify-between gap-gutter-md"
+      aria-label="שעון מדידת זמן האימון"
+    >
+      <div className="flex items-center gap-gutter-md">
+        <span
+          className="w-10 h-10 rounded bg-primary-container text-on-primary-container flex items-center justify-center shrink-0"
+          aria-hidden="true"
+        >
+          <span className="material-symbols-outlined text-title-md">timer</span>
+        </span>
 
-      <h1>
-        {formatTime(minutes)}:{formatTime(remainingSeconds)}
-      </h1>
+        <div>
+          <p className="text-label-sm text-on-surface-variant">משך האימון</p>
+          <h2
+            dir="ltr"
+            className="font-mono text-headline-md text-primary tabular-nums text-right"
+          >
+            {formatTime(minutes)}:{formatTime(remainingSeconds)}
+          </h2>
+        </div>
+      </div>
 
-      {!isRunning ? (
-        <button onClick={handleStart}>
-          {seconds === 0 ? "התחלה" : "המשך"}
+      <div className="flex items-center gap-gutter-sm">
+        <button
+          type="button"
+          onClick={onToggle}
+          className="inline-flex items-center justify-center gap-gutter-sm min-w-28 px-gutter-lg py-2.5 rounded bg-primary text-on-primary font-label text-label-lg hover:bg-on-primary-container transition-colors duration-state-change"
+        >
+          <span className="material-symbols-outlined text-title-md" aria-hidden="true">
+            {running ? "pause" : "play_arrow"}
+          </span>
+          <span>{actionLabel}</span>
         </button>
-      ) : (
-        <button onClick={handleStop}>עצירה</button>
-      )}
 
-      <button onClick={handleReset}>איפוס</button>
-    </div>
+        <button
+          type="button"
+          onClick={onReset}
+          disabled={seconds === 0}
+          className="inline-flex items-center justify-center w-11 h-11 rounded bg-surface-container-high border border-outline-variant text-on-surface-variant hover:text-on-surface hover:border-primary disabled:opacity-40 disabled:cursor-not-allowed transition-colors duration-state-change"
+          aria-label="איפוס הטיימר"
+          title="איפוס"
+        >
+          <span className="material-symbols-outlined text-title-md" aria-hidden="true">
+            restart_alt
+          </span>
+        </button>
+      </div>
+    </section>
   );
 }
 

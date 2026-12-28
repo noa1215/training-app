@@ -9,23 +9,28 @@ export default function WorkoutBuilder({
   saveWorkout,
   builderTitle,
   setBuilderTitle,
-  saveError
+  saveError,
+  updateExercise
 }) {
   const [saving, setSaving] = useState(false);
-const handleSave = async () => {
-  try {
-    await saveWorkout(builderTitle);
 
-    // גלילה חלקה לראש העמוד לאחר שמירה מוצלחת
-    window.scrollTo({
-      top: 0,
-      behavior: "smooth"
-    });
+  const handleSave = async () => {
+    setSaving(true);
 
-  } catch (error) {
-    console.error("Failed to save workout:", error);
-  }
-};
+    try {
+      await saveWorkout(builderTitle);
+
+      window.scrollTo({
+        top: 0,
+        behavior: "smooth"
+      });
+
+    } catch (error) {
+      console.error("Failed to save workout:", error);
+    } finally {
+      setSaving(false);
+    }
+  };
 
   return (
     <div className="lg:col-span-5 bg-surface-container border border-outline-variant rounded-md p-gutter-lg flex flex-col gap-gutter-md">
@@ -67,32 +72,101 @@ const handleSave = async () => {
             בחרי תרגילים מהספרייה כדי לבנות אימון.
           </li>
         ) : (
-          selectedExercises.map((ex, index) => (
-            <li
-              key={ex.id}
-              className="bg-surface-container-low border border-outline-variant rounded px-3 py-2.5 flex items-center justify-between gap-2"
-            >
-              <div>
-                <span className="block font-label text-label-lg text-on-surface">
-                  {ex.name}
-                </span>
+          
+selectedExercises.map((ex, index) => (
+  <li
+    key={ex.id ?? ex.externalId ?? index}
+    className="bg-surface-container-low border border-outline-variant rounded p-3 flex flex-col gap-3"
+  >
 
-                <span className="text-label-sm text-on-surface-variant">
-                  {ex.cat || ex.bodyPart} · 3×10
-                </span>
-              </div>
+    {/* שם התרגיל וכפתור מחיקה */}
+    <div className="flex items-center justify-between gap-2">
 
-              <button
-                type="button"
-                onClick={() => removeExercise(index)}
-                aria-label="הסר תרגיל"
-              >
-                <span className="material-symbols-outlined">
-                  delete
-                </span>
-              </button>
-            </li>
-          ))
+      <div>
+        <span className="block font-label text-label-lg text-on-surface">
+          {ex.name}
+        </span>
+
+        <span className="text-label-sm text-on-surface-variant">
+          {ex.cat || ex.bodyPart}
+        </span>
+      </div>
+
+      <button
+        type="button"
+        onClick={() => removeExercise(index)}
+        aria-label="הסר תרגיל"
+        className="p-2 text-error"
+      >
+        <span className="material-symbols-outlined">
+          delete
+        </span>
+      </button>
+
+    </div>
+
+    {/* הגדרת סטים, חזרות ומשקל */}
+    <div className="grid grid-cols-3 gap-2">
+
+      {/* מספר סטים */}
+      <label className="flex flex-col gap-1">
+        <span className="text-label-sm text-on-surface-variant">
+          סטים
+        </span>
+
+        <input
+          type="number"
+          min="1"
+          step="1"
+          value={ex.targetSets ?? 3}
+          onChange={(e) =>
+            updateExercise(index, "targetSets", e.target.value)
+          }
+          className="w-full min-w-0 rounded bg-surface-container-high border border-outline-variant text-on-surface px-2 py-2"
+        />
+      </label>
+
+      {/* מספר חזרות */}
+      <label className="flex flex-col gap-1">
+        <span className="text-label-sm text-on-surface-variant">
+          חזרות
+        </span>
+
+        <input
+          type="number"
+          min="1"
+          step="1"
+          value={ex.targetReps ?? 10}
+          onChange={(e) =>
+            updateExercise(index, "targetReps", e.target.value)
+          }
+          className="w-full min-w-0 rounded bg-surface-container-high border border-outline-variant text-on-surface px-2 py-2"
+        />
+      </label>
+
+      {/* משקל */}
+      <label className="flex flex-col gap-1">
+        <span className="text-label-sm text-on-surface-variant">
+          משקל (ק"ג)
+        </span>
+
+        <input
+          type="number"
+          min="0"
+          step="0.5"
+          value={ex.targetWeight ?? 0}
+          onChange={(e) =>
+            updateExercise(index, "targetWeight", e.target.value)
+          }
+          className="w-full min-w-0 rounded bg-surface-container-high border border-outline-variant text-on-surface px-2 py-2"
+        />
+      </label>
+
+    </div>
+
+  </li>
+))
+
         )}
       </ul>
 

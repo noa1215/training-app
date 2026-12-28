@@ -111,8 +111,7 @@ export default function CurrentWorkoutCard({
       <footer className="flex flex-wrap items-center gap-gutter-sm pt-gutter-sm border-t border-outline-variant">
 
         <Link
-          to="/active-workout"
-          state={{ workout: currentWorkout }}
+          to={`/active-workout/${currentWorkout._id}`}
           className="inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-2.5 rounded bg-primary text-on-primary font-label text-label-lg hover:bg-on-primary-container transition-colors duration-state-change"
         >
           <span className="material-symbols-outlined text-title-md">
