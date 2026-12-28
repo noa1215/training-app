@@ -1,6 +1,10 @@
 import { Link } from "react-router-dom";
 
-export default function DashboardHeader({ name }) {
+export default function DashboardHeader({ name, currentWorkout, loading }) {
+  const startWorkoutPath = currentWorkout
+    ? `/active-workout/${currentWorkout._id}`
+    : "/workouts";
+
   return (
     <header className="flex flex-col sm:flex-row sm:items-center justify-between gap-gutter-md">
       <div className="flex flex-col gap-1">
@@ -14,7 +18,7 @@ export default function DashboardHeader({ name }) {
       <div className="flex items-center gap-gutter-sm">
         <Link
           className="inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-2.5 rounded bg-primary text-on-primary font-label text-label-lg hover:bg-on-primary-container transition-colors duration-state-change"
-          to="/active-workout"
+          to={loading ? "/workouts" : startWorkoutPath}
         >
           <span className="material-symbols-outlined text-title-md" aria-hidden="true">play_arrow</span>
           <span>התחל אימון</span>
