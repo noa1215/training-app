@@ -1,6 +1,6 @@
 
 import { useEffect, useMemo, useState } from "react";
-import { useParams } from "react-router-dom";
+import { useNavigate, useParams } from "react-router-dom";
 import api from "../services/api";
 
 import Stopwatch from "../components/Stopwatch";
@@ -15,6 +15,7 @@ const getWorkoutExerciseId = (exercise) => {
 
 export default function ActiveWorkout() {
   const { workoutId } = useParams();
+  const navigate = useNavigate();
 
   const [workout, setWorkout] = useState(null);
   const [sets, setSets] = useState([]);
@@ -187,6 +188,7 @@ export default function ActiveWorkout() {
       await api.post("/workout-logs", payload);
       setSaved(true);
       setFinished(true);
+      navigate("/dashboard", { replace: true });
     } catch (err) {
       setError(
         err.response?.data?.message || "שמירת האימון נכשלה. נסי שוב."
