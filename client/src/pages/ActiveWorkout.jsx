@@ -1,6 +1,6 @@
 
 import { useEffect, useMemo, useState } from "react";
-import { useParams } from "react-router-dom";
+import { useNavigate, useParams } from "react-router-dom";
 import api from "../services/api";
 
 import Stopwatch from "../components/Stopwatch";
@@ -8,8 +8,14 @@ import ActiveWorkoutHeader from "../components/activeWorkout/ActiveWorkoutHeader
 import WorkoutFinishedBanner from "../components/activeWorkout/WorkoutFinishedBanner";
 import ChestPressExercise from "../components/activeWorkout/ChestPressExercise";
 
+const getWorkoutExerciseId = (exercise) => {
+  const id = exercise?._id ?? exercise?.exerciseId;
+  return typeof id === "object" ? id?._id : id;
+};
+
 export default function ActiveWorkout() {
   const { workoutId } = useParams();
+  const navigate = useNavigate();
 
   const [workout, setWorkout] = useState(null);
   const [sets, setSets] = useState([]);
@@ -49,10 +55,7 @@ export default function ActiveWorkout() {
         orderedExercises.forEach((exercise) => {
           for (let i = 1; i <= exercise.targetSets; i++) {
             initialSets.push({
-              exerciseId:
-                typeof exercise.exerciseId === "object"
-                  ? exercise.exerciseId._id
-                  : exercise.exerciseId,
+              exerciseId: getWorkoutExerciseId(exercise),
               exerciseName:
                 exercise.exerciseId?.name || exercise.name || "תרגיל",
               muscleGroup: exercise.muscleGroup || "",
@@ -185,6 +188,7 @@ export default function ActiveWorkout() {
       await api.post("/workout-logs", payload);
       setSaved(true);
       setFinished(true);
+      navigate("/dashboard", { replace: true });
     } catch (err) {
       setError(
         err.response?.data?.message || "שמירת האימון נכשלה. נסי שוב."

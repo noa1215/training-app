@@ -8,7 +8,6 @@ const setLogSubSchema = new mongoose.Schema(
   {
     exerciseId: {
       type: mongoose.Schema.Types.ObjectId,
-      ref: "Exercise",
       required: true,
     },
     setNumber: {
