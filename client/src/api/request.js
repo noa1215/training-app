@@ -1,4 +1,4 @@
-const API_URL = import.meta.env.VITE_API_URL;
+import { API_URL } from "../config";
 
 export const request = async (path, { method = 'GET', body } = {}) => {
   const token = localStorage.getItem('token');
