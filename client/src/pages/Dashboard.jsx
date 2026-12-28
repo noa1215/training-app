@@ -16,7 +16,11 @@ export default function Dashboard() {
   return (
     <AppLayout>
       <main className="flex-1 p-gutter-md lg:p-gutter-xl max-w-6xl w-full mx-auto flex flex-col gap-gutter-lg">
-        <DashboardHeader name={user?.fullName} />
+        <DashboardHeader
+          name={user?.fullName}
+          currentWorkout={currentWorkout}
+          loading={loading}
+        />
 
         {error && (
           <p className="text-error" role="alert">
