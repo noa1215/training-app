@@ -1,4 +1,5 @@
 import { useState, useEffect, useCallback } from "react";
+import { API_URL } from "../config";
 export default function useWorkoutBuilder() {
   const [category, setCategory] = useState("all");
   const [limitAlert, setLimitAlert] = useState(false);
@@ -12,7 +13,7 @@ export default function useWorkoutBuilder() {
 
   // פרטי האימון שנוצר באמצעות AI
   const [workoutMeta, setWorkoutMeta] = useState(null);
-  const API_URL = import.meta.env.VITE_API_URL;
+  const API_BASE_URL = `${API_URL}/api/v1`;
   // שליפת האימונים של המשתמשת
   const getMyWorkouts = useCallback(async () => {
     try {
@@ -21,7 +22,7 @@ export default function useWorkoutBuilder() {
       const token = localStorage.getItem("token");
 
       const response = await fetch(
-        `${API_URL}/workouts/my-workouts`,
+        `${API_BASE_URL}/workouts/my-workouts`,
         {
           headers: {
             Authorization: `Bearer ${token}`,
@@ -187,7 +188,7 @@ export default function useWorkoutBuilder() {
       };
 
       // שליחת הבקשה לשרת
-      const response = await fetch(`${API_URL}/workouts`, {
+      const response = await fetch(`${API_BASE_URL}/workouts`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -231,7 +232,7 @@ export default function useWorkoutBuilder() {
       const token = localStorage.getItem("token");
 
       const response = await fetch(
-        `${API_URL}/workouts/${workoutId}/set-current`,
+        `${API_BASE_URL}/workouts/${workoutId}/set-current`,
         {
           method: "PUT",
           headers: {
@@ -261,7 +262,7 @@ export default function useWorkoutBuilder() {
       const token = localStorage.getItem("token");
 
       const response = await fetch(
-        `${API_URL}/workouts/${workoutId}`,
+        `${API_BASE_URL}/workouts/${workoutId}`,
         {
           method: "DELETE",
           headers: {

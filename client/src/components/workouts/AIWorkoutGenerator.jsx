@@ -1,6 +1,6 @@
 import { useState, useRef, useEffect } from "react";
+import { API_URL } from "../../config";
 
-const API_URL = `${import.meta.env.VITE_API_URL}/exercises`;
 const bodyParts = [
   { value: "Legs", label: "רגליים וישבן" },
   { value: "Back", label: "גב" },
@@ -28,7 +28,7 @@ function ExerciseImage({ exercise }) {
         </span>
       ) : (
         <img
-          src={`${API_URL}/${encodeURIComponent(exercise.externalId)}/heatmap`}
+          src={`${API_URL}/api/v1/exercises/${encodeURIComponent(exercise.externalId)}/heatmap`}
           alt={exercise.name}
           loading="lazy"
           onError={() => setFailed(true)}
@@ -72,7 +72,7 @@ export default function AIWorkoutGenerator({
       const token = localStorage.getItem("token");
 
       const response = await fetch(
-        `${API_URL}/generate`,
+        `${API_URL}/api/v1/exercises/generate`,
         {
           method: "POST",
           signal: controller.signal,

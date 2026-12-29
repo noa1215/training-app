@@ -19,11 +19,15 @@ import { initSocket } from "./socket/socketHandler.js";
 
 const app = express();
 
-// כתובות הלקוח המורשות: מתוך CLIENT_URL (מופרדות בפסיק), בלי סלאש בסוף
-const allowedOrigins = (process.env.CLIENT_URL || "http://localhost:5173")
-  .split(",")
-  .map((origin) => origin.trim().replace(/\/+$/, ""))
-  .filter(Boolean);
+// כתובות הלקוח המורשות, בנוסף לכתובות אופציונליות מתוך CLIENT_URL
+const allowedOrigins = [...new Set([
+  "http://localhost:5173",
+  "https://training-app-64qq.netlify.app",
+  ...(process.env.CLIENT_URL || "")
+    .split(",")
+    .map((origin) => origin.trim().replace(/\/+$/, ""))
+    .filter(Boolean),
+])];
 
 // Middleware
 app.use(cors({ origin: allowedOrigins }));

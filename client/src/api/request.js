@@ -3,7 +3,7 @@ import { API_URL } from "../config";
 export const request = async (path, { method = 'GET', body } = {}) => {
   const token = localStorage.getItem('token');
 
-  const res = await fetch(`${API_URL}${path}`, {
+  const res = await fetch(`${API_URL}/api/v1${path}`, {
     method,
     headers: {
       ...(body ? { 'Content-Type': 'application/json' } : {}),

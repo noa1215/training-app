@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { API_URL } from "../../config";
 import ExerciseCard from "./ExerciseCard";
 
 const categories = [
@@ -23,7 +24,7 @@ export default function ExerciseLibrary({ category, setCategory, addExercise }) 
       setError("");
 
       try {
-        const url = new URL(`${import.meta.env.VITE_API_URL}/exercises`);;
+        const url = new URL(`${API_URL}/api/v1/exercises`);
         url.searchParams.set("limit", "20");
 
         const bodyPart = categories.find((item) => item.value === category)?.bodyPart;

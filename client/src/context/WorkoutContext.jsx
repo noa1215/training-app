@@ -1,8 +1,9 @@
 import React, { createContext, useContext, useState, useCallback } from 'react';
 import axios from 'axios';
+import { API_URL } from '../config';
 
 // כתובת הבסיס של ה-API בשרת
-const API_URL = import.meta.env.VITE_API_URL;
+const API_BASE_URL = `${API_URL}/api/v1`;
 // יצירת ה-Context
 const WorkoutContext = createContext();
 
@@ -31,8 +32,8 @@ export const WorkoutProvider = ({ children }) => {
     setError(null);
     try {
       const url = category
-        ? `${API_URL}/exercises?category=${category}`
-        : `${API_URL}/exercises`;
+        ? `${API_BASE_URL}/exercises?category=${category}`
+        : `${API_BASE_URL}/exercises`;
       const response = await axios.get(url);
       setExerciseLibrary(response.data.data);//צריך לוודא שזה המבנה שהשרת מחזיר
     } catch (err) {
@@ -47,7 +48,7 @@ export const WorkoutProvider = ({ children }) => {
     setLoading(true);
     setError(null);
     try {
-      const response = await axios.get(`${API_URL}/workouts/my-workouts`);
+      const response = await axios.get(`${API_BASE_URL}/workouts/my-workouts`);
       const fetchedWorkouts = response.data.data;
       
       // איתור האימון הנוכחי הפעיל (isCurrent === true)
@@ -131,7 +132,7 @@ export const WorkoutProvider = ({ children }) => {
         isCurrent
       };
 
-      await axios.post(`${API_URL}/workouts`, payload);
+      await axios.post(`${API_BASE_URL}/workouts`, payload);
       
       // רענון האימונים ואיפוס הטופס
       await fetchMyWorkouts();
@@ -150,7 +151,7 @@ export const WorkoutProvider = ({ children }) => {
     setLoading(true);
     setError(null);
     try {
-      const response = await axios.put(`${API_URL}/workouts/${workoutId}/set-current`);
+      const response = await axios.put(`${API_BASE_URL}/workouts/${workoutId}/set-current`);
       const updatedWorkout = response.data.data;
 
       // עדכון ה-State המקומי ב-React
