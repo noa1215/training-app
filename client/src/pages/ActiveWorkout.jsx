@@ -56,9 +56,10 @@ export default function ActiveWorkout() {
           for (let i = 1; i <= exercise.targetSets; i++) {
             initialSets.push({
               exerciseId: getWorkoutExerciseId(exercise),
+              externalId: exercise.externalId || exercise.exerciseId?.externalId || "",
               exerciseName:
                 exercise.exerciseId?.name || exercise.name || "תרגיל",
-              muscleGroup: exercise.muscleGroup || "",
+              muscleGroup: exercise.muscleGroup || exercise.bodyPart || "",
               targetSets: exercise.targetSets,
               targetReps: exercise.targetReps,
               setNumber: i,
@@ -139,6 +140,7 @@ export default function ActiveWorkout() {
       if (!group) {
         group = {
           exerciseId: set.exerciseId,
+          externalId: set.externalId,
           name: set.exerciseName,
           muscleGroup: set.muscleGroup,
           targetSets: set.targetSets,

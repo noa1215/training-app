@@ -107,7 +107,7 @@ export default function ActiveWorkoutPage() {
     };
 
     try {
-      // Server route: /api/v1/workout-logs. If VITE_API_URL already ends with /api/v1, keep the path below as is.
+      // Server route: /api/v1/workout-logs.
       await api.post("/workout-logs", payload);
       navigate("/"); // TODO: destination after saving
     } catch (err) {

@@ -1,4 +1,5 @@
 import SetRow from "./SetRow";
+import { API_URL } from "../../config";
 
 export default function ChestPressExercise({
   exercise,
@@ -10,28 +11,21 @@ export default function ChestPressExercise({
     <section className="bg-surface-container border border-outline-variant rounded-md p-gutter-lg flex flex-col gap-gutter-md">
       <header className="flex items-center justify-between gap-gutter-sm">
         <div className="flex items-center gap-3">
-          <div
-            className="w-12 h-14 shrink-0 rounded bg-surface border border-outline-variant flex items-center justify-center p-1"
-            aria-label="תרשים שרירי חזה"
-          >
-            <svg viewBox="0 0 48 64" className="w-full h-full" aria-hidden="true">
-              <circle cx="24" cy="9" r="5" fill="#222730" stroke="#475569" strokeWidth="1" />
-              <path
-                d="M14 17C14 15.5 16 15 24 15C32 15 34 15.5 34 17L37 32L33 33L31 22V37H17V22L15 33L11 32L14 17Z"
-                fill="#222730"
-                stroke="#475569"
-                strokeWidth="1"
-              />
-              <path
-                d="M17 37H23L22 58H17L17 37ZM25 37H31V58H26L25 37Z"
-                fill="#222730"
-                stroke="#475569"
-                strokeWidth="1"
-              />
-              <path d="M17.5 17.5H23.2V23.5C20.5 23.5 18 22 17.5 17.5Z" fill="#D4F828" />
-              <path d="M30.5 17.5H24.8V23.5C27.5 23.5 30 22 30.5 17.5Z" fill="#D4F828" />
-            </svg>
-          </div>
+          {exercise.externalId ? (
+            <img
+              src={`${API_URL}/api/v1/exercises/${encodeURIComponent(exercise.externalId)}/heatmap`}
+              alt={`תרשים השרירים לתרגיל ${exercise.name}`}
+              loading="lazy"
+              className="w-20 h-24 object-contain shrink-0 rounded bg-surface border border-outline-variant p-1"
+            />
+          ) : (
+            <div
+              className="w-20 h-24 shrink-0 rounded bg-surface border border-outline-variant flex items-center justify-center"
+              aria-hidden="true"
+            >
+              <span className="material-symbols-outlined text-primary text-headline-md">fitness_center</span>
+            </div>
+          )}
 
           <div>
             <span className="text-label-sm text-primary" data-design-text-token="label-sm">
