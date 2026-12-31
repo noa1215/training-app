@@ -1,4 +1,4 @@
-// הקובץ מיועד להיות נקודת הכניסה הראשית של שרת Node.js ו־Express.
+// נקודת הכניסה הראשית של שרת Node.js ו-Express (Setline)
 
 import "dotenv/config";
 import http from "http";
@@ -7,33 +7,45 @@ import cors from "cors";
 
 import connectDB from "./config/db.js";
 import errorHandler from "./middlewares/errorHandler.js";
+import { initSocket } from "./socket/socketHandler.js";
 
 import authRoutes from "./routes/authRoutes.js";
 import exerciseRoutes from "./routes/exerciseRoutes.js";
-import workoutLogRoutes from "./routes/workoutLogRoutes.js";
 import workoutRoutes from "./routes/workoutRoutes.js";
+import workoutLogRoutes from "./routes/workoutLogRoutes.js";
 import chatRoutes from "./routes/chatRoutes.js";
 import trainerRoutes from "./routes/trainerRoutes.js";
 
-import { initSocket } from "./socket/socketHandler.js";
+// --- הגדרות בסיס וכתובות מורשות ---
+const PORT = process.env.PORT || 3000;
 
+// כתובות הלקוח המורשות מתוך CLIENT_URL (מופרדות בפסיק, ללא סלאש בסוף)
+const allowedOrigins = (process.env.CLIENT_URL || "http://localhost:5173")
+  .split(",")
+  .map((origin) => origin.trim().replace(/\/+$/, ""))
+  .filter(Boolean);
+
+const corsOptions = {
+  origin: (origin, callback) => {
+    if (!origin || allowedOrigins.includes(origin)) {
+      return callback(null, true);
+    }
+    return callback(new Error(`Origin not allowed by CORS: ${origin}`));
+  },
+  credentials: true,
+};
+
+// --- אתחול אפליקציית Express ---
 const app = express();
 
-// כתובות הלקוח המורשות, בנוסף לכתובות אופציונליות מתוך CLIENT_URL
-const allowedOrigins = [...new Set([
-  "http://localhost:5173",
-  "https://training-app-64qq.netlify.app",
-  ...(process.env.CLIENT_URL || "")
-    .split(",")
-    .map((origin) => origin.trim().replace(/\/+$/, ""))
-    .filter(Boolean),
-])];
-
-// Middleware
-app.use(cors({ origin: allowedOrigins }));
+app.use(cors(corsOptions));
 app.use(express.json());
 
-// Routes
+// --- Routes ---
+app.get("/", (req, res) => {
+  res.send("Training App Server is running!");
+});
+
 app.use("/api/v1/auth", authRoutes);
 app.use("/api/v1/exercises", exerciseRoutes);
 app.use("/api/v1/workouts", workoutRoutes);
@@ -41,12 +53,7 @@ app.use("/api/v1/workout-logs", workoutLogRoutes);
 app.use("/api/v1/chat", chatRoutes);
 app.use("/api/v1/trainer", trainerRoutes);
 
-// בדיקת תקינות השרת
-app.get("/", (req, res) => {
-  res.send("Training App Server is running!");
-});
-
-// נתיב שלא נמצא
+// --- טיפול בנתיבים לא קיימים ובשגיאות ---
 app.use((req, res) => {
   res.status(404).json({
     status: "fail",
@@ -54,21 +61,17 @@ app.use((req, res) => {
   });
 });
 
-// טיפול בשגיאות - חייב להישאר אחרון
+// חייב להישאר אחרון
 app.use(errorHandler);
 
-// יצירת שרת HTTP עבור Express ו-Socket.IO
+// --- שרת HTTP ו-Socket.IO ---
 const server = http.createServer(app);
-
-// אתחול Socket.IO (מקבל את אותן כתובות מורשות)
 initSocket(server, allowedOrigins);
 
-// הפעלת השרת
+// --- הפעלת השרת ---
 const startServer = async () => {
   try {
     await connectDB();
-
-    const PORT = process.env.PORT || 3000;
 
     server.listen(PORT, () => {
       console.log(`Server is running on port ${PORT}`);
