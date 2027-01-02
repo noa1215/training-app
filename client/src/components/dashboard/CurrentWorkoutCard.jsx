@@ -1,15 +1,12 @@
-
 import { Link } from "react-router-dom";
+import LoadingState from "../LoadingState";
 
-export default function CurrentWorkoutCard({
-  currentWorkout,
-  loading
-}) {
+export default function CurrentWorkoutCard({ currentWorkout, loading }) {
   // בזמן טעינת הנתונים
   if (loading) {
     return (
       <article className="lg:col-span-7 bg-surface-container border border-primary rounded-md p-gutter-lg">
-        טוען את האימון הנוכחי...
+        <LoadingState text="טוענים את האימון הנוכחי..." />
       </article>
     );
   }
@@ -18,7 +15,6 @@ export default function CurrentWorkoutCard({
   if (!currentWorkout) {
     return (
       <article className="lg:col-span-7 bg-surface-container border border-outline-variant rounded-md p-gutter-lg flex flex-col justify-center gap-gutter-md">
-
         <h2 className="font-headline text-headline-md text-on-surface">
           עדיין לא נבחר אימון נוכחי
         </h2>
@@ -33,7 +29,6 @@ export default function CurrentWorkoutCard({
         >
           בחר אימון
         </Link>
-
       </article>
     );
   }
@@ -42,19 +37,14 @@ export default function CurrentWorkoutCard({
 
   const totalSets = exercises.reduce(
     (total, exercise) => total + (Number(exercise.targetSets) || 0),
-    0
+    0,
   );
 
   return (
-    <article
-      className="lg:col-span-7 bg-surface-container border border-primary rounded-md p-gutter-lg flex flex-col justify-between gap-gutter-md h-full"
-    >
-
+    <article className="lg:col-span-7 bg-surface-container border border-primary rounded-md p-gutter-lg flex flex-col justify-between gap-gutter-md h-full">
       {/* כותרת האימון */}
       <header className="flex items-start justify-between gap-gutter-sm">
-
         <div className="flex flex-col gap-1">
-
           <span className="w-fit inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-primary-container text-on-primary-container font-label text-label-sm">
             אימון נוכחי
           </span>
@@ -66,39 +56,30 @@ export default function CurrentWorkoutCard({
           <p className="text-body-md text-on-surface-variant">
             {exercises.length} תרגילים · {totalSets} סטים מתוכננים
           </p>
-
         </div>
 
         <span className="material-symbols-outlined text-primary text-headline-md">
           bolt
         </span>
-
       </header>
 
       {/* הצגת התרגילים באימון */}
       <div className="grid grid-cols-2 sm:grid-cols-3 gap-gutter-sm">
-
         {exercises.slice(0, 6).map((exercise, index) => (
-
           <div
             key={exercise._id || index}
             className="bg-surface-container-low border border-outline-variant rounded px-3 py-2"
           >
-
             <span className="block font-label text-label-sm text-on-surface">
               {exercise.name}
             </span>
 
             <span className="font-mono text-label-sm text-on-surface-variant tabular-nums">
               {exercise.targetSets}×{exercise.targetReps}
-              {exercise.targetWeight > 0 &&
-                ` · ${exercise.targetWeight} ק"ג`}
+              {exercise.targetWeight > 0 && ` · ${exercise.targetWeight} ק"ג`}
             </span>
-
           </div>
-
         ))}
-
       </div>
 
       {exercises.length > 6 && (
@@ -109,7 +90,6 @@ export default function CurrentWorkoutCard({
 
       {/* כפתורי פעולה */}
       <footer className="flex flex-wrap items-center gap-gutter-sm pt-gutter-sm border-t border-outline-variant">
-
         <Link
           to={`/active-workout/${currentWorkout._id}`}
           className="inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-2.5 rounded bg-primary text-on-primary font-label text-label-lg hover:bg-on-primary-container transition-colors duration-state-change"
@@ -117,7 +97,6 @@ export default function CurrentWorkoutCard({
           <span className="material-symbols-outlined text-title-md">
             play_arrow
           </span>
-
           התחל אימון עכשיו
         </Link>
 
@@ -127,9 +106,7 @@ export default function CurrentWorkoutCard({
         >
           החלף אימון נוכחי
         </Link>
-
       </footer>
-
     </article>
   );
 }

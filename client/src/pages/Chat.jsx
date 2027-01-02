@@ -3,7 +3,7 @@ import MessageList from "../components/chat/MessageList";
 import MessageComposer from "../components/chat/MessageComposer";
 import AppLayout from "../layouts/AppLayout";
 import useChat from "../hooks/useChat";
-
+import LoadingState from "../components/LoadingState";
 export default function Chat() {
   const chat = useChat();
 
@@ -20,11 +20,23 @@ export default function Chat() {
           connected={chat.connected}
         />
 
-        {chat.loading && <p className="text-center text-on-surface-variant">טוענת שיחות...</p>}
-        {chat.error && <p className="text-center text-error" role="alert">{chat.error}</p>}
+        {chat.loading && <LoadingState text="טוענים את השיחות..." />}
+        {chat.error && (
+          <p className="text-center text-error" role="alert">
+            {chat.error}
+          </p>
+        )}
 
         {/* הגובה קבוע, וההודעות גוללות בתוכו ולא בעמוד */}
-        <div style={{ display: "flex", flexDirection: "column", gap: 12, height: "58vh", minHeight: 360 }}>
+        <div
+          style={{
+            display: "flex",
+            flexDirection: "column",
+            gap: 12,
+            height: "58vh",
+            minHeight: 360,
+          }}
+        >
           <MessageList
             messages={chat.messages}
             myId={chat.myId}
